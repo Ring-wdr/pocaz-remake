@@ -22,6 +22,7 @@ import {
 	spacing,
 } from "@/app/global-tokens.stylex";
 import { SearchBar } from "@/components/ui";
+import { useRestoredState } from "@/hooks";
 import { formatShortDate } from "@/utils/date";
 import { getPostList } from "../data/get-post-list";
 import type { PostCategory, PostListItem, PostListState } from "../types";
@@ -255,8 +256,8 @@ export default function PostListClient({
 	category,
 	limit,
 }: PostListSectionClientProps) {
-	const [state, setState] = useState<PostListState>(initialState);
-	const [searchKeyword, setSearchKeyword] = useState(initialState.keyword);
+	const [state, setState] = useRestoredState(initialState);
+	const [searchKeyword, setSearchKeyword] = useState(state.keyword);
 	const [isPending, startTransition] = useTransition();
 	// 검색을 빠르게 다시 하면 요청이 겹친다. 마지막에 보낸 요청의 응답만 반영한다.
 	const latestRequestRef = useRef(0);
@@ -336,6 +337,12 @@ export default function PostListClient({
 
 	const handleSearchSubmit = () => replaceList(searchKeyword.trim());
 
+	const handleSearchClear = () => {
+		setSearchKeyword("");
+		// 검색 결과를 보던 중이면 전체 목록으로 되돌린다. 입력만 하고 아직 검색하지 않았으면 목록은 그대로다
+		if (state.keyword) replaceList("");
+	};
+
 	return (
 		<div {...stylex.props(styles.container)}>
 			<div {...stylex.props(styles.searchContainer)}>
@@ -344,19 +351,20 @@ export default function PostListClient({
 					onChange={setSearchKeyword}
 					placeholder="게시글 검색..."
 					onSearch={handleSearchSubmit}
-					onClear={() => setSearchKeyword("")}
+					onClear={handleSearchClear}
 				/>
 			</div>
 
 			{hasKeyword && (
-				<p {...stylex.props(styles.searchResultInfo)}>
+				<p role="status" {...stylex.props(styles.searchResultInfo)}>
 					&quot;{state.keyword}&quot; 검색 결과 {state.items.length}개
+					{state.hasMore && " 이상"}
 					{isPending && " 불러오는 중..."}
 				</p>
 			)}
 
 			{state.error ? (
-				<div {...stylex.props(styles.errorState)}>
+				<div role="alert" {...stylex.props(styles.errorState)}>
 					<AlertCircle size={28} {...stylex.props(styles.errorIcon)} />
 					<p {...stylex.props(styles.errorText)}>
 						{state.error ?? "게시글을 불러올 수 없습니다"}
@@ -398,14 +406,14 @@ export default function PostListClient({
 								<p {...stylex.props(styles.postContent)}>{post.content}</p>
 								<div {...stylex.props(styles.meta)}>
 									<span>{post.user.nickname}</span>
-									<span>·</span>
+									<span aria-hidden="true">·</span>
 									<span>{formatShortDate(post.createdAt)}</span>
 									<span {...stylex.props(styles.metaItem)}>
-										<MessageCircle size={12} />
+										<MessageCircle size={12} aria-label="댓글" />
 										{post.replyCount}
 									</span>
 									<span {...stylex.props(styles.metaItem)}>
-										<Heart size={12} />
+										<Heart size={12} aria-label="좋아요" />
 										{post.likeCount}
 									</span>
 								</div>
@@ -418,6 +426,8 @@ export default function PostListClient({
 							type="button"
 							onClick={appendList}
 							disabled={isPending || !state.nextCursor}
+							aria-label="게시글 더보기"
+							aria-busy={isPending}
 							{...stylex.props(
 								styles.loadMoreButton,
 								(isPending || !state.nextCursor) &&

@@ -1,12 +1,6 @@
 import * as stylex from "@stylexjs/stylex";
 
-import {
-	colors,
-	fontSize,
-	lineHeight,
-	radius,
-	spacing,
-} from "@/app/global-tokens.stylex";
+import { colors, radius, spacing } from "@/app/global-tokens.stylex";
 
 const shimmer = stylex.keyframes({
 	"0%": { backgroundPosition: "-200% 0" },
@@ -25,7 +19,7 @@ const styles = stylex.create({
 		width: "100%",
 	},
 	tab: {
-		height: `calc(${fontSize.md} * ${lineHeight.snug} + ${spacing.xxs} * 2)`,
+		height: "36px",
 		borderRadius: radius.lg,
 		backgroundColor: colors.skeletonBase,
 		backgroundImage: `linear-gradient(90deg, ${colors.skeletonBase} 25%, ${colors.skeletonHighlight} 50%, ${colors.skeletonBase} 75%)`,

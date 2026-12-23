@@ -7,3 +7,4 @@ export {
 } from "./use-disclosure";
 export { useFocusManagement } from "./use-focus-management";
 export { useMediaQuery } from "./use-media-query";
+export { useRestoredState } from "./use-restored-state";

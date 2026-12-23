@@ -100,8 +100,7 @@ const styles = stylex.create({
 		fontSize: fontSize.sm,
 		color: colors.textSecondary,
 		textDecoration: "none",
-		paddingTop: spacing.xxxs,
-		paddingBottom: spacing.xxxs,
+		minHeight: "36px",
 		paddingLeft: spacing.xs,
 		paddingRight: spacing.xs,
 		backgroundColor: colors.bgPrimary,
@@ -171,7 +170,7 @@ export default function LoginForm({ next }: LoginFormProps) {
 
 			{state?.error && (
 				<div role="alert" {...stylex.props(styles.error)}>
-					<AlertCircle size={18} />
+					<AlertCircle size={18} aria-hidden="true" />
 					<span>{state.error}</span>
 				</div>
 			)}

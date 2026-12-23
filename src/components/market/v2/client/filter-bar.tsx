@@ -21,7 +21,7 @@ const styles = stylex.create({
 	container: {
 		display: "flex",
 		flexDirection: "column",
-		gap: spacing.xxs,
+		gap: spacing.xs,
 		marginBottom: spacing.sm,
 	},
 	// 협상 가능 토글은 왼쪽, 정렬은 오른쪽
@@ -30,7 +30,6 @@ const styles = stylex.create({
 		alignItems: "center",
 		justifyContent: "space-between",
 		gap: spacing.xxs,
-		marginBottom: spacing.sm,
 	},
 });
 
@@ -47,13 +46,13 @@ type FilterBarProps = {
 	sort: MarketSortValue;
 	onKeywordChange: (value: string) => void;
 	onKeywordSubmit: (value: string) => void;
+	onKeywordClear: () => void;
 	onStatusChange: (value: MarketFilterValue) => void;
 	onConditionChange: (value: MarketConditionFilterValue) => void;
 	onNegotiableChange: (value: boolean) => void;
 	onGroupChange: (groupId: string | null) => void;
 	onArtistChange: (artistId: string | null) => void;
 	onSortChange: (value: MarketSortValue) => void;
-	disabled?: boolean;
 };
 
 export default function FilterBar({
@@ -68,13 +67,13 @@ export default function FilterBar({
 	sort,
 	onKeywordChange,
 	onKeywordSubmit,
+	onKeywordClear,
 	onStatusChange,
 	onConditionChange,
 	onNegotiableChange,
 	onGroupChange,
 	onArtistChange,
 	onSortChange,
-	disabled,
 }: FilterBarProps) {
 	return (
 		<div {...stylex.props(styles.container)}>
@@ -82,6 +81,7 @@ export default function FilterBar({
 				value={keyword}
 				onChange={onKeywordChange}
 				onSearch={onKeywordSubmit}
+				onClear={onKeywordClear}
 			/>
 			<ArtistFilter
 				groups={groups}
@@ -100,7 +100,7 @@ export default function FilterBar({
 				>
 					협상 가능만
 				</FilterChip>
-				<SortSelect value={sort} onChange={onSortChange} disabled={disabled} />
+				<SortSelect value={sort} onChange={onSortChange} />
 			</div>
 		</div>
 	);

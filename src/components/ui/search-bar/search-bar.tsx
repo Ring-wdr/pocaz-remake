@@ -9,6 +9,7 @@ import {
 	iconSize,
 	lineHeight,
 	radius,
+	size as sizeTokens,
 	spacing,
 } from "@/app/global-tokens.stylex";
 import { useControlledState } from "@/hooks/use-controlled-state";
@@ -42,8 +43,10 @@ const styles = stylex.create({
 		flex: 1,
 		minWidth: 0,
 		fontSize: fontSize.md,
+		appearance: "none",
 		backgroundColor: "transparent",
 		borderWidth: 0,
+		// 포커스는 입력창을 감싼 상자(inputWrapFocused)에 표시한다
 		outline: "none",
 		color: colors.textSecondary,
 		"::placeholder": {
@@ -55,10 +58,13 @@ const styles = stylex.create({
 		display: "flex",
 		alignItems: "center",
 		justifyContent: "center",
-		paddingTop: 0,
-		paddingBottom: 0,
-		paddingLeft: 0,
-		paddingRight: 0,
+		// 누르는 영역은 40px로 두고, 바깥 여백을 음수로 줘 입력창 높이를 늘리지 않는다
+		width: sizeTokens.touchTarget,
+		height: sizeTokens.touchTarget,
+		marginTop: "-10px",
+		marginBottom: "-10px",
+		marginRight: "-10px",
+		padding: 0,
 		backgroundColor: "transparent",
 		borderWidth: 0,
 		cursor: "pointer",
@@ -149,7 +155,8 @@ export function SearchBar({
 			>
 				<Search size={18} {...stylex.props(styles.searchIcon)} aria-hidden />
 				<input
-					type="url"
+					type="search"
+					enterKeyHint="search"
 					placeholder={placeholder}
 					value={value}
 					onChange={handleChange}

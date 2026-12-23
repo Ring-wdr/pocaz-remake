@@ -36,7 +36,7 @@ export default function BackgroundImage() {
 		<div {...stylex.props(styles.bgFixed)}>
 			<Image
 				src="/pocaz_bg.png"
-				alt="배경 이미지"
+				alt=""
 				fill
 				priority
 				sizes="100vw"

@@ -1,5 +1,5 @@
 import * as stylex from "@stylexjs/stylex";
-import { ArrowLeft, ShoppingCart, Store } from "lucide-react";
+import { ShoppingCart, Store } from "lucide-react";
 import Link from "next/link";
 import {
 	colors,
@@ -10,6 +10,7 @@ import {
 } from "@/app/global-tokens.stylex";
 import { Footer } from "@/components/home";
 import { WriteReviewButton } from "@/components/review/write-review-button";
+import { SubPageHeader } from "@/components/ui";
 import { createMetadata } from "@/lib/metadata";
 import { formatDate } from "@/utils/date";
 import { api } from "@/utils/eden";
@@ -27,38 +28,6 @@ const styles = stylex.create({
 		display: "flex",
 		flexDirection: "column",
 		backgroundColor: colors.bgPrimary,
-	},
-	header: {
-		display: "flex",
-		alignItems: "center",
-		gap: spacing.xs,
-		paddingTop: spacing.sm,
-		paddingBottom: spacing.sm,
-		paddingLeft: spacing.sm,
-		paddingRight: spacing.sm,
-		borderBottomWidth: 1,
-		borderBottomStyle: "solid",
-		borderBottomColor: colors.borderPrimary,
-	},
-	backButton: {
-		display: "flex",
-		alignItems: "center",
-		justifyContent: "center",
-		width: "36px",
-		height: "36px",
-		color: colors.textSecondary,
-		backgroundColor: "transparent",
-		borderWidth: 0,
-		borderRadius: radius.sm,
-		cursor: "pointer",
-		textDecoration: "none",
-	},
-	headerTitle: {
-		flex: 1,
-		fontSize: fontSize.lg,
-		fontWeight: fontWeight.semibold,
-		color: colors.textSecondary,
-		margin: 0,
 	},
 	content: {
 		flex: 1,
@@ -167,16 +136,7 @@ export default async function PurchasesPage() {
 	const purchasedProducts = !error && data ? data.items : [];
 	return (
 		<div {...stylex.props(styles.container)}>
-			<header {...stylex.props(styles.header)}>
-				<Link
-					aria-label="마이페이지로 돌아가기"
-					href="/mypage"
-					{...stylex.props(styles.backButton)}
-				>
-					<ArrowLeft size={20} />
-				</Link>
-				<h1 {...stylex.props(styles.headerTitle)}>구매 내역</h1>
-			</header>
+			<SubPageHeader title="구매 내역" backHref="/mypage" />
 
 			<div {...stylex.props(styles.content)}>
 				{purchasedProducts.length > 0 ? (
@@ -187,7 +147,8 @@ export default async function PurchasesPage() {
 									{product.image ? (
 										<img
 											src={product.image}
-											alt={product.title}
+											// 바로 옆에 상품명이 있으므로 두 번 읽지 않게 한다
+											alt=""
 											{...stylex.props(styles.productImage)}
 										/>
 									) : (
@@ -196,9 +157,9 @@ export default async function PurchasesPage() {
 										</div>
 									)}
 									<div {...stylex.props(styles.productInfo)}>
-										<h3 {...stylex.props(styles.productTitle)}>
+										<h2 {...stylex.props(styles.productTitle)}>
 											{product.title}
-										</h3>
+										</h2>
 										<p {...stylex.props(styles.productPrice)}>
 											{product.price.toLocaleString()}원
 										</p>

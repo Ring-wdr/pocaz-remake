@@ -1,5 +1,5 @@
 import * as stylex from "@stylexjs/stylex";
-import { ArrowLeft, MessageCircle } from "lucide-react";
+import { MessageCircle, User } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -13,6 +13,7 @@ import {
 	size,
 	spacing,
 } from "@/app/global-tokens.stylex";
+import { SubPageHeader } from "@/components/ui";
 import { getCurrentUser } from "@/lib/auth/actions";
 import { createMetadata } from "@/lib/metadata";
 import { formatFullDateTime } from "@/utils/date";
@@ -27,36 +28,6 @@ const styles = stylex.create({
 		display: "flex",
 		flexDirection: "column",
 		backgroundColor: colors.bgPrimary,
-		minHeight: "100vh",
-	},
-	header: {
-		display: "flex",
-		alignItems: "center",
-		justifyContent: "space-between",
-		paddingTop: spacing.sm,
-		paddingBottom: spacing.sm,
-		paddingLeft: spacing.sm,
-		paddingRight: spacing.sm,
-		borderBottomWidth: 1,
-		borderBottomStyle: "solid",
-		borderBottomColor: colors.borderPrimary,
-	},
-	backButton: {
-		display: "flex",
-		alignItems: "center",
-		justifyContent: "center",
-		width: size.touchTarget,
-		height: size.touchTarget,
-		backgroundColor: "transparent",
-		borderWidth: 0,
-		cursor: "pointer",
-		color: colors.textPrimary,
-	},
-	headerTitle: {
-		fontSize: fontSize.lg,
-		fontWeight: fontWeight.bold,
-		color: colors.textPrimary,
-		margin: 0,
 	},
 	content: {
 		flex: 1,
@@ -82,6 +53,12 @@ const styles = stylex.create({
 		borderRadius: radius.full,
 		objectFit: "cover",
 		backgroundColor: colors.bgTertiary,
+	},
+	avatarPlaceholder: {
+		display: "flex",
+		alignItems: "center",
+		justifyContent: "center",
+		color: colors.textMuted,
 	},
 	authorInfo: {
 		flex: 1,
@@ -119,9 +96,9 @@ const styles = stylex.create({
 	statsSection: {
 		display: "flex",
 		alignItems: "center",
-		gap: spacing.md,
-		paddingTop: spacing.sm,
-		paddingBottom: spacing.sm,
+		gap: spacing.xs,
+		paddingTop: spacing.xxs,
+		paddingBottom: spacing.xxs,
 		borderTopWidth: 1,
 		borderTopStyle: "solid",
 		borderTopColor: colors.borderPrimary,
@@ -213,17 +190,11 @@ export default async function PostDetailPage({
 
 	return (
 		<div {...stylex.props(styles.container)}>
-			<header {...stylex.props(styles.header)}>
-				<Link
-					aria-label="커뮤니티로 돌아가기"
-					href="/community"
-					{...stylex.props(styles.backButton)}
-				>
-					<ArrowLeft size={24} />
-				</Link>
-				<h1 {...stylex.props(styles.headerTitle)}>게시글</h1>
-				<PostActions postId={postId} isOwner={isOwner} />
-			</header>
+			<SubPageHeader
+				title="게시글"
+				backHref="/community"
+				trailing={<PostActions postId={postId} isOwner={isOwner} />}
+			/>
 
 			<div {...stylex.props(styles.content)}>
 				<Link
@@ -234,11 +205,14 @@ export default async function PostDetailPage({
 					{post.user.profileImage ? (
 						<img
 							src={post.user.profileImage}
-							alt={post.user.nickname}
+							// 닉네임이 바로 옆에 있어 비워 둔다
+							alt=""
 							{...stylex.props(styles.avatar)}
 						/>
 					) : (
-						<div {...stylex.props(styles.avatar)} />
+						<div {...stylex.props(styles.avatar, styles.avatarPlaceholder)}>
+							<User size={24} aria-hidden="true" />
+						</div>
 					)}
 					<div {...stylex.props(styles.authorInfo)}>
 						<p {...stylex.props(styles.authorName)}>{post.user.nickname}</p>
@@ -252,11 +226,11 @@ export default async function PostDetailPage({
 
 				{post.images.length > 0 && (
 					<div {...stylex.props(styles.imageGrid)}>
-						{post.images.map((image) => (
+						{post.images.map((image, index) => (
 							<img
 								key={image.id}
 								src={image.imageUrl}
-								alt=""
+								alt={`첨부 이미지 ${index + 1}`}
 								{...stylex.props(styles.postImage)}
 							/>
 						))}
@@ -271,7 +245,7 @@ export default async function PostDetailPage({
 						isLoggedIn={!!currentUser}
 					/>
 					<span {...stylex.props(styles.statItem)}>
-						<MessageCircle size={18} />
+						<MessageCircle size={18} aria-label="댓글" />
 						<span>{post.commentCount}</span>
 					</span>
 				</div>

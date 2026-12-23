@@ -75,6 +75,11 @@ const styles = stylex.create({
 		color: colors.textPlaceholder,
 	},
 	guestLink: {
+		display: "inline-flex",
+		alignItems: "center",
+		minHeight: "40px",
+		paddingLeft: "16px",
+		paddingRight: "16px",
 		fontSize: "14px",
 		color: colors.textMuted,
 		textDecoration: "none",

@@ -33,7 +33,7 @@ import {
 	notificationUnreadCountQueryOptions,
 } from "@/lib/queries/notifications";
 import type { NotificationItem } from "@/types/entities";
-import { formatRelativeTime } from "@/utils/date";
+import { formatRelativeTime, toIsoDateTime } from "@/utils/date";
 import { api } from "@/utils/eden";
 
 const spinKeyframes = stylex.keyframes({
@@ -235,7 +235,7 @@ interface ErrorFallbackProps {
 
 function ErrorFallback({ title, description }: ErrorFallbackProps) {
 	return (
-		<div {...stylex.props(styles.errorContainer)}>
+		<div role="alert" {...stylex.props(styles.errorContainer)}>
 			<p {...stylex.props(styles.errorTitle)}>{title}</p>
 			{description && <p {...stylex.props(styles.errorDesc)}>{description}</p>}
 		</div>
@@ -315,7 +315,7 @@ function NotificationRow({ notification }: NotificationRowProps) {
 							{notification.title}
 						</span>
 						<time
-							dateTime={notification.createdAt}
+							dateTime={toIsoDateTime(notification.createdAt)}
 							{...stylex.props(styles.time)}
 						>
 							{formatRelativeTime(notification.createdAt)}

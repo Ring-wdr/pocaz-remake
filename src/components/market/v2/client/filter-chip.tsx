@@ -2,15 +2,20 @@
 
 import * as stylex from "@stylexjs/stylex";
 import type { ReactNode } from "react";
-import { colors, fontWeight, spacing } from "@/app/global-tokens.stylex";
+import {
+	colors,
+	fontWeight,
+	radius,
+	spacing,
+} from "@/app/global-tokens.stylex";
 
 const styles = stylex.create({
 	chip: {
-		paddingTop: "6px",
-		paddingBottom: "6px",
+		flexShrink: 0,
+		minHeight: "36px",
 		paddingLeft: spacing.xs,
 		paddingRight: spacing.xs,
-		borderRadius: "16px",
+		borderRadius: radius.lg,
 		fontSize: "13px",
 		fontWeight: fontWeight.medium,
 		backgroundColor: colors.bgTertiary,

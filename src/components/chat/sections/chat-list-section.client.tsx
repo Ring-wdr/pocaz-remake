@@ -7,7 +7,6 @@ import {
 	colors,
 	fontSize,
 	fontWeight,
-	radius,
 	spacing,
 } from "@/app/global-tokens.stylex";
 import { ChatListItem } from "@/components/chat/chat-list-item";
@@ -19,69 +18,6 @@ const styles = stylex.create({
 		flexDirection: "column",
 		gap: spacing.sm,
 	},
-	searchBar: {
-		display: "flex",
-		alignItems: "center",
-		gap: spacing.xxs,
-		paddingTop: spacing.xxs,
-		paddingBottom: spacing.xxs,
-		paddingLeft: spacing.sm,
-		paddingRight: spacing.sm,
-		backgroundColor: colors.bgTertiary,
-		borderRadius: radius.md,
-	},
-	searchIcon: {
-		color: colors.textPlaceholder,
-		flexShrink: 0,
-	},
-	searchInput: {
-		flex: 1,
-		fontSize: fontSize.md,
-		backgroundColor: "transparent",
-		borderWidth: 0,
-		outline: "none",
-		color: colors.textSecondary,
-		"::placeholder": {
-			color: colors.textPlaceholder,
-		},
-	},
-	clearButton: {
-		display: "flex",
-		alignItems: "center",
-		justifyContent: "center",
-		width: "24px",
-		height: "24px",
-		backgroundColor: colors.borderSecondary,
-		borderRadius: radius.full,
-		borderWidth: 0,
-		cursor: "pointer",
-		color: colors.textMuted,
-	},
-	filterTabs: {
-		display: "flex",
-		gap: spacing.xxs,
-	},
-	filterTab: {
-		display: "flex",
-		alignItems: "center",
-		gap: spacing.xxxs,
-		paddingTop: spacing.xxs,
-		paddingBottom: spacing.xxs,
-		paddingLeft: spacing.sm,
-		paddingRight: spacing.sm,
-		fontSize: fontSize.sm,
-		fontWeight: fontWeight.medium,
-		color: colors.textMuted,
-		backgroundColor: colors.bgTertiary,
-		borderRadius: radius.md,
-		borderWidth: 0,
-		cursor: "pointer",
-	},
-	filterTabActive: {
-		color: colors.accentPrimary,
-		backgroundColor: colors.accentPrimaryBg,
-	},
-	list: {},
 	emptyState: {
 		textAlign: "center",
 		paddingTop: spacing.xxl,
@@ -89,7 +25,6 @@ const styles = stylex.create({
 		color: colors.textPlaceholder,
 	},
 	emptyIcon: {
-		fontSize: "56px",
 		marginBottom: spacing.sm,
 	},
 	emptyTitle: {
@@ -131,6 +66,8 @@ export interface ChatListClientViewProps {
 	hasMore: boolean;
 	onLoadMore?: () => void;
 	loadMoreRef?: React.RefObject<HTMLDivElement | null>;
+	/** 검색어나 필터를 건 목록인지. 비었을 때 안내 문구가 달라진다 */
+	isFiltered?: boolean;
 }
 
 export function ChatListClientView({
@@ -139,6 +76,7 @@ export function ChatListClientView({
 	hasMore,
 	onLoadMore,
 	loadMoreRef: externalRef,
+	isFiltered = false,
 }: ChatListClientViewProps) {
 	const internalRef = useRef<HTMLDivElement>(null);
 	const loadMoreRef = externalRef || internalRef;
@@ -166,10 +104,18 @@ export function ChatListClientView({
 		return (
 			<div {...stylex.props(styles.container)}>
 				<div {...stylex.props(styles.emptyState)}>
-					<MessageCircleHeart size={56} {...stylex.props(styles.emptyIcon)} />
-					<h3 {...stylex.props(styles.emptyTitle)}>채팅방이 없습니다</h3>
+					<MessageCircleHeart
+						size={56}
+						aria-hidden="true"
+						{...stylex.props(styles.emptyIcon)}
+					/>
+					<h2 {...stylex.props(styles.emptyTitle)}>
+						{isFiltered ? "조건에 맞는 채팅방이 없습니다" : "채팅방이 없습니다"}
+					</h2>
 					<p {...stylex.props(styles.emptyText)}>
-						마켓에서 상품을 둘러보고 대화를 시작해보세요
+						{isFiltered
+							? "검색어나 필터를 바꿔 보세요"
+							: "마켓에서 상품을 둘러보고 대화를 시작해보세요"}
 					</p>
 				</div>
 			</div>
@@ -178,7 +124,7 @@ export function ChatListClientView({
 
 	return (
 		<div {...stylex.props(styles.container)}>
-			<div {...stylex.props(styles.list)}>
+			<div>
 				{rooms.map((room) => (
 					<ChatListItem key={room.id} room={room} />
 				))}

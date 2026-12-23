@@ -16,6 +16,8 @@ export {
 export type { AvatarProps, AvatarShape, AvatarSize } from "./avatar";
 // Avatar
 export { Avatar } from "./avatar";
+// BackLink
+export { BackLink } from "./back-link";
 export type { BadgeProps, BadgeSize, BadgeVariant } from "./badge";
 // Badge
 export { Badge } from "./badge";
@@ -25,8 +27,8 @@ export { BottomSheet } from "./bottom-sheet";
 export type { ButtonProps, ButtonSize, ButtonVariant } from "./button";
 // Button
 export { Button } from "./button";
-// FixedPageHeader
-export { FixedPageHeader, fixedHeaderStyles } from "./fixed-page-header";
+// FixedPageHeader, SubPageHeader
+export { FixedPageHeader, SubPageHeader } from "./fixed-page-header";
 export type { InputProps, InputSize } from "./input";
 // Input
 export { Input } from "./input";

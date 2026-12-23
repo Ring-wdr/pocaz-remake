@@ -39,7 +39,7 @@ const styles = stylex.create({
 
 export default function Loading() {
 	return (
-		<div {...stylex.props(styles.container)}>
+		<div role="status" {...stylex.props(styles.container)}>
 			<div {...stylex.props(styles.spinner)} />
 			<p {...stylex.props(styles.text)}>로딩 중...</p>
 		</div>

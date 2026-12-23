@@ -25,6 +25,13 @@ const styles = stylex.create({
 		display: "flex",
 		gap: spacing.xxs,
 		marginBottom: spacing.sm,
+		// 스크롤 영역은 바깥을 잘라 내므로, 탭의 포커스 테두리가 들어갈 여백을 두고 같은 만큼 바깥으로 당긴다
+		marginTop: "-4px",
+		marginLeft: "-4px",
+		marginRight: "-4px",
+		paddingTop: "4px",
+		paddingLeft: "4px",
+		paddingRight: "4px",
 		paddingBottom: spacing.xs,
 		borderBottomWidth: 1,
 		borderBottomStyle: "solid",
@@ -32,8 +39,10 @@ const styles = stylex.create({
 		overflowX: "auto",
 	},
 	tab: {
-		paddingTop: spacing.xxs,
-		paddingBottom: spacing.xxs,
+		display: "inline-flex",
+		alignItems: "center",
+		flexShrink: 0,
+		minHeight: "36px",
 		paddingLeft: spacing.sm,
 		paddingRight: spacing.sm,
 		borderRadius: radius.lg,
@@ -56,7 +65,7 @@ export default function CategoryTabsSection() {
 	const pathname = usePathname();
 
 	return (
-		<div {...stylex.props(styles.container)}>
+		<nav aria-label="게시판" {...stylex.props(styles.container)}>
 			{categories.map((category) => {
 				const href = category.slug
 					? `/community/${category.slug}`
@@ -68,12 +77,13 @@ export default function CategoryTabsSection() {
 					<Link
 						key={category.id}
 						href={href}
+						aria-current={isActive ? "page" : undefined}
 						{...stylex.props(styles.tab, isActive && styles.tabActive)}
 					>
 						{category.name}
 					</Link>
 				);
 			})}
-		</div>
+		</nav>
 	);
 }

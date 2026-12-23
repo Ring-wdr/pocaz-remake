@@ -72,7 +72,10 @@ const styles = stylex.create({
 		transition: "background-color 0.2s ease",
 	},
 	backLink: {
-		marginTop: "16px",
+		display: "inline-flex",
+		alignItems: "center",
+		minHeight: "40px",
+		marginTop: "8px",
 		fontSize: "14px",
 		color: colors.textMuted,
 		textDecoration: "none",

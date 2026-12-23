@@ -10,6 +10,7 @@ import {
 	Pencil,
 	Send,
 	Trash2,
+	User as UserIcon,
 	X,
 } from "lucide-react";
 import { useState, useTransition } from "react";
@@ -55,6 +56,7 @@ const styles = stylex.create({
 	},
 	commentInput: {
 		flex: 1,
+		minWidth: 0,
 		paddingTop: spacing.xs,
 		paddingBottom: spacing.xs,
 		paddingLeft: spacing.sm,
@@ -66,19 +68,19 @@ const styles = stylex.create({
 		borderRadius: radius.md,
 		backgroundColor: colors.bgSecondary,
 		color: colors.textPrimary,
-		outline: "none",
 	},
 	submitButton: {
 		display: "flex",
 		alignItems: "center",
 		justifyContent: "center",
+		flexShrink: 0,
 		width: size.touchTarget,
 		height: size.touchTarget,
 		backgroundColor: colors.accentPrimary,
 		borderWidth: 0,
 		borderRadius: radius.md,
 		cursor: "pointer",
-		color: "#ffffff",
+		color: colors.textInverse,
 	},
 	submitButtonDisabled: {
 		opacity: 0.5,
@@ -128,12 +130,12 @@ const styles = stylex.create({
 		display: "flex",
 		gap: spacing.sm,
 		paddingLeft: `calc(${size.avatarSm} + ${spacing.xxs})`,
-		marginTop: spacing.xxxs,
 	},
 	actionButton: {
 		display: "flex",
 		alignItems: "center",
-		gap: "2px",
+		gap: spacing.xxxs,
+		minHeight: "36px",
 		fontSize: fontSize.sm,
 		color: colors.textMuted,
 		backgroundColor: "transparent",
@@ -165,6 +167,12 @@ const styles = stylex.create({
 		gap: spacing.xxs,
 		marginBottom: "2px",
 	},
+	avatarPlaceholder: {
+		display: "flex",
+		alignItems: "center",
+		justifyContent: "center",
+		color: colors.textMuted,
+	},
 	replyAvatar: {
 		width: "24px",
 		height: "24px",
@@ -186,6 +194,7 @@ const styles = stylex.create({
 	},
 	replyInput: {
 		flex: 1,
+		minWidth: 0,
 		paddingTop: spacing.xxs,
 		paddingBottom: spacing.xxs,
 		paddingLeft: spacing.xs,
@@ -197,19 +206,19 @@ const styles = stylex.create({
 		borderRadius: radius.sm,
 		backgroundColor: colors.bgSecondary,
 		color: colors.textPrimary,
-		outline: "none",
 	},
 	replySubmitButton: {
 		display: "flex",
 		alignItems: "center",
 		justifyContent: "center",
-		width: "32px",
-		height: "32px",
+		flexShrink: 0,
+		width: "36px",
+		height: "36px",
 		backgroundColor: colors.accentPrimary,
 		borderWidth: 0,
 		borderRadius: radius.sm,
 		cursor: "pointer",
-		color: "#ffffff",
+		color: colors.textInverse,
 	},
 	loadMoreButton: {
 		display: "flex",
@@ -260,6 +269,7 @@ const styles = stylex.create({
 	},
 	editInput: {
 		flex: 1,
+		minWidth: 0,
 		paddingTop: spacing.xxs,
 		paddingBottom: spacing.xxs,
 		paddingLeft: spacing.xs,
@@ -271,21 +281,21 @@ const styles = stylex.create({
 		borderRadius: radius.sm,
 		backgroundColor: colors.bgSecondary,
 		color: colors.textPrimary,
-		outline: "none",
 	},
 	editButton: {
 		display: "flex",
 		alignItems: "center",
 		justifyContent: "center",
-		width: "28px",
-		height: "28px",
+		flexShrink: 0,
+		width: "36px",
+		height: "36px",
 		borderWidth: 0,
 		borderRadius: radius.sm,
 		cursor: "pointer",
 	},
 	editSaveButton: {
 		backgroundColor: colors.accentPrimary,
-		color: "#ffffff",
+		color: colors.textInverse,
 	},
 	editCancelButton: {
 		backgroundColor: colors.bgTertiary,
@@ -296,8 +306,7 @@ const styles = stylex.create({
 	},
 	replyActions: {
 		display: "flex",
-		gap: spacing.xs,
-		marginTop: spacing.xxxs,
+		gap: spacing.sm,
 	},
 });
 
@@ -601,6 +610,7 @@ export function CommentsClient({
 			description: "댓글을 삭제하시겠습니까?",
 			confirmText: "삭제",
 			cancelText: "취소",
+			isDestructive: true,
 		});
 		if (!confirmed) return;
 
@@ -671,6 +681,7 @@ export function CommentsClient({
 				<div {...stylex.props(styles.commentForm)}>
 					<input
 						type="text"
+						aria-label="댓글"
 						placeholder="댓글을 입력하세요"
 						value={commentText}
 						onChange={(e) => setCommentText(e.target.value)}
@@ -717,11 +728,15 @@ export function CommentsClient({
 								{comment.user.profileImage ? (
 									<img
 										src={comment.user.profileImage}
-										alt={comment.user.nickname}
+										alt=""
 										{...stylex.props(styles.avatar)}
 									/>
 								) : (
-									<div {...stylex.props(styles.avatar)} />
+									<div
+										{...stylex.props(styles.avatar, styles.avatarPlaceholder)}
+									>
+										<UserIcon size={16} aria-hidden="true" />
+									</div>
 								)}
 								<span {...stylex.props(styles.authorName)}>
 									{comment.user.nickname}
@@ -735,6 +750,7 @@ export function CommentsClient({
 								<div {...stylex.props(styles.editForm)}>
 									<input
 										type="text"
+										aria-label="댓글 수정"
 										value={editContent}
 										onChange={(e) => setEditContent(e.target.value)}
 										onKeyDown={(e) => {
@@ -792,6 +808,7 @@ export function CommentsClient({
 									{isLoggedIn && (
 										<button
 											type="button"
+											aria-expanded={replyingTo === comment.id}
 											onClick={() =>
 												setReplyingTo(
 													replyingTo === comment.id ? null : comment.id,
@@ -846,11 +863,18 @@ export function CommentsClient({
 													{reply.user.profileImage ? (
 														<img
 															src={reply.user.profileImage}
-															alt={reply.user.nickname}
+															alt=""
 															{...stylex.props(styles.replyAvatar)}
 														/>
 													) : (
-														<div {...stylex.props(styles.replyAvatar)} />
+														<div
+															{...stylex.props(
+																styles.replyAvatar,
+																styles.avatarPlaceholder,
+															)}
+														>
+															<UserIcon size={14} aria-hidden="true" />
+														</div>
 													)}
 													<span {...stylex.props(styles.authorName)}>
 														{reply.user.nickname}
@@ -863,6 +887,7 @@ export function CommentsClient({
 													<div {...stylex.props(styles.editForm)}>
 														<input
 															type="text"
+															aria-label="답글 수정"
 															value={editContent}
 															onChange={(e) => setEditContent(e.target.value)}
 															onKeyDown={(e) => {
@@ -953,6 +978,7 @@ export function CommentsClient({
 								<div {...stylex.props(styles.replyForm)}>
 									<input
 										type="text"
+										aria-label={`${comment.user.nickname}님에게 답글`}
 										placeholder={`${comment.user.nickname}님에게 답글`}
 										value={replyText}
 										onChange={(e) => setReplyText(e.target.value)}

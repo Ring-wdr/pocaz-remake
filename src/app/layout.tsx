@@ -1,5 +1,5 @@
 import * as stylex from "@stylexjs/stylex";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { OverlayProvider } from "overlay-kit";
 import { Toaster } from "sonner";
 import { Layout } from "@/components/home";
@@ -21,17 +21,33 @@ export const metadata: Metadata = {
 	metadataBase: new URL(getBaseUrl()),
 };
 
+// 모바일 브라우저의 주소창 색을 상단 바(bgPrimary)와 맞춘다
+export const viewport: Viewport = {
+	themeColor: [
+		{ media: "(prefers-color-scheme: light)", color: "#ffffff" },
+		{ media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
+	],
+};
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
+	const htmlProps = stylex.props(styles.html, styles.reset);
+
 	return (
 		<html
-			{...stylex.props(styles.html, styles.reset)}
-			className={pretendard.className}
+			{...htmlProps}
+			className={`${htmlProps.className} ${pretendard.className}`}
 			lang="ko"
 		>
 			<body {...stylex.props(styles.reset, styles.body)}>
 				<QueryProvider>
 					<OverlayProvider>
-						<Toaster richColors position="top-center" />
+						{/* 알림이 떠 있는 동안에도 상단 바의 뒤로 가기를 누를 수 있게 그 아래에 띄운다 */}
+						<Toaster
+							richColors
+							position="top-center"
+							offset={{ top: 80 }}
+							mobileOffset={{ top: 80 }}
+						/>
 						<Layout>{children}</Layout>
 					</OverlayProvider>
 				</QueryProvider>
@@ -43,7 +59,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 const styles = stylex.create({
 	html: {
 		colorScheme: "light dark",
-		backgroundColor: colors.accentPrimary,
+		backgroundColor: colors.bgPrimary,
 	},
 	reset: {
 		minHeight: "100%",

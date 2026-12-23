@@ -2,7 +2,7 @@ import * as stylex from "@stylexjs/stylex";
 import { Footer } from "@/components/home";
 import { MarkAllReadButton } from "@/components/notifications/mark-all-read-button";
 import { NotificationList } from "@/components/notifications/notification-list";
-import { FixedPageHeader } from "@/components/ui";
+import { SubPageHeader } from "@/components/ui";
 import { createMetadata } from "@/lib/metadata";
 import { colors, spacing } from "../global-tokens.stylex";
 
@@ -32,7 +32,11 @@ const styles = stylex.create({
 export default function NotificationsPage() {
 	return (
 		<div {...stylex.props(styles.container)}>
-			<FixedPageHeader title="알림" trailing={<MarkAllReadButton />} />
+			<SubPageHeader
+				title="알림"
+				backHref="/"
+				trailing={<MarkAllReadButton />}
+			/>
 			<div {...stylex.props(styles.content)}>
 				<NotificationList />
 			</div>

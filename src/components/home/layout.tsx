@@ -14,17 +14,19 @@ import Header from "./header";
 import ScrollTopButton from "./scroll-top-button";
 
 const TABLET = "@media (max-width: 1023px)" as const;
+// 100vh는 모바일에서 주소창 높이까지 포함해, 내용이 짧은 화면도 조금 스크롤된다
+const FULL_HEIGHT = "100dvh";
 
 const styles = stylex.create({
 	wrapper: {
 		position: "relative",
-		minHeight: "100vh",
+		minHeight: FULL_HEIGHT,
 		backgroundColor: colors.accentPrimary,
 	},
 	contentLayer: {
 		position: "relative",
 		zIndex: 1,
-		minHeight: "100vh",
+		minHeight: FULL_HEIGHT,
 		isolation: "isolate",
 	},
 	txtBox: {
@@ -120,7 +122,7 @@ const styles = stylex.create({
 			default: "160px",
 			[TABLET]: 0,
 		},
-		minHeight: "100vh",
+		minHeight: FULL_HEIGHT,
 		display: "flex",
 		flexDirection: "column",
 		backgroundColor: colors.bgPrimary,
@@ -129,8 +131,33 @@ const styles = stylex.create({
 		flex: 1,
 		display: "flex",
 		flexDirection: "column",
+		// 바로가기 링크로 옮겨 온 포커스는 화면 전체를 감싸므로 테두리를 그리지 않는다
+		outline: "none",
+	},
+	// 키보드로 처음 Tab을 눌렀을 때만 보인다
+	skipLink: {
+		position: "fixed",
+		top: spacing.xs,
+		left: spacing.xs,
+		zIndex: 1000,
+		paddingTop: spacing.xs,
+		paddingBottom: spacing.xs,
+		paddingLeft: spacing.sm,
+		paddingRight: spacing.sm,
+		borderRadius: radius.sm,
+		fontSize: fontSize.md,
+		fontWeight: fontWeight.semibold,
+		color: colors.textInverse,
+		backgroundColor: colors.bgInverse,
+		transform: {
+			default: "translateY(-200%)",
+			":focus": "translateY(0)",
+		},
 	},
 });
+
+/** "본문으로 바로가기" 링크가 가리키는 본문의 id */
+const MAIN_CONTENT_ID = "main-content";
 
 interface LayoutProps {
 	children: React.ReactNode;
@@ -139,9 +166,12 @@ interface LayoutProps {
 export default function Layout({ children }: LayoutProps) {
 	return (
 		<div {...stylex.props(styles.wrapper)}>
+			<a href={`#${MAIN_CONTENT_ID}`} {...stylex.props(styles.skipLink)}>
+				본문으로 바로가기
+			</a>
 			<BackgroundImage />
 			<div {...stylex.props(styles.contentLayer)}>
-				<div {...stylex.props(styles.txtBox)}>
+				<aside aria-label="포카즈 소개" {...stylex.props(styles.txtBox)}>
 					<div {...stylex.props(styles.txtBoxInner)}>
 						<p {...stylex.props(styles.starText)}>
 							<Star
@@ -156,7 +186,7 @@ export default function Layout({ children }: LayoutProps) {
 							</span>
 						</p>
 					</div>
-					<h2 {...stylex.props(styles.pocazTitle)}>POCAZ.</h2>
+					<p {...stylex.props(styles.pocazTitle)}>POCAZ.</p>
 					<Link
 						href="/market"
 						{...stylex.props(styles.ctaButton, styles.ctaLink)}
@@ -164,10 +194,16 @@ export default function Layout({ children }: LayoutProps) {
 						내 최애 포카 찾으러 가기
 						<ChevronRight size={18} />
 					</Link>
-				</div>
+				</aside>
 				<div {...stylex.props(styles.mobileWrap)}>
 					<Header />
-					<div {...stylex.props(styles.mainContent)}>{children}</div>
+					<main
+						id={MAIN_CONTENT_ID}
+						tabIndex={-1}
+						{...stylex.props(styles.mainContent)}
+					>
+						{children}
+					</main>
 					<ScrollTopButton />
 					<BottomMenu />
 				</div>

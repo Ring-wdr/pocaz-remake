@@ -215,36 +215,43 @@ export const colors = stylex.defineVars({
 	textPrimary: { default: "#000000", [DARK_MODE]: "#ffffff" },
 	textSecondary: { default: "#111827", [DARK_MODE]: "#f3f4f6" },
 	textTertiary: { default: "#374151", [DARK_MODE]: "#d1d5db" },
-	textMuted: { default: "#6b7280", [DARK_MODE]: "#9ca3af" },
-	textPlaceholder: { default: "#9ca3af", [DARK_MODE]: "#6b7280" },
+	// textMuted and textPlaceholder carry real text (dates, counters, hints), so both
+	// keep at least 4.5:1 on every background above, including bgTertiary.
+	textMuted: { default: "#5f6673", [DARK_MODE]: "#9ca3af" },
+	textPlaceholder: { default: "#686f7d", [DARK_MODE]: "#8b93a1" },
 	textInverse: { default: "#ffffff", [DARK_MODE]: "#000000" },
 
 	// Border colors
 	borderPrimary: { default: "#e5e7eb", [DARK_MODE]: "#374151" },
 	borderSecondary: { default: "#f3f4f6", [DARK_MODE]: "#262626" },
 
+	// Interactive and status colors: each foreground keeps at least 4.5:1 on its own
+	// "Bg" pair, because badges put 12px text on those backgrounds.
 	// Interactive colors
-	accentPrimary: { default: "#2563eb", [DARK_MODE]: "#3b82f6" },
-	accentPrimaryBg: { default: "#dbeafe", [DARK_MODE]: "#1e3a5f" },
+	accentPrimary: { default: "#2563eb", [DARK_MODE]: "#60a5fa" },
+	accentPrimaryBg: { default: "#e8f0fe", [DARK_MODE]: "#1e3a5f" },
 
 	// Status colors - Error/Danger
-	statusError: { default: "#dc2626", [DARK_MODE]: "#ef4444" },
-	statusErrorLight: { default: "#ef4444", [DARK_MODE]: "#f87171" },
+	statusError: { default: "#c81e1e", [DARK_MODE]: "#f87171" },
+	statusErrorLight: { default: "#dc2626", [DARK_MODE]: "#f87171" },
 	statusErrorBg: { default: "#fee2e2", [DARK_MODE]: "#450a0a" },
-	statusErrorBgLight: { default: "#fef2f2", [DARK_MODE]: "#7f1d1d" },
+	statusErrorBgLight: { default: "#fef2f2", [DARK_MODE]: "#3b0d0d" },
 
 	// Status colors - Success
-	statusSuccess: { default: "#059669", [DARK_MODE]: "#10b981" },
+	statusSuccess: { default: "#047857", [DARK_MODE]: "#34d399" },
 	statusSuccessLight: { default: "#22c55e", [DARK_MODE]: "#34d399" },
 	statusSuccessBg: { default: "#d1fae5", [DARK_MODE]: "#064e3b" },
 
 	// Status colors - Warning
-	statusWarning: { default: "#d97706", [DARK_MODE]: "#f59e0b" },
+	statusWarning: { default: "#b45309", [DARK_MODE]: "#fbbf24" },
 	statusWarningBg: { default: "#fef3c7", [DARK_MODE]: "#78350f" },
 
 	// Status colors - Info
-	statusInfo: { default: "#2563eb", [DARK_MODE]: "#3b82f6" },
-	statusInfoBg: { default: "#dbeafe", [DARK_MODE]: "#1e3a5f" },
+	statusInfo: { default: "#2563eb", [DARK_MODE]: "#60a5fa" },
+	statusInfoBg: { default: "#e8f0fe", [DARK_MODE]: "#1e3a5f" },
+
+	// Rating stars (icon only, so 3:1 is enough)
+	rating: { default: "#d97706", [DARK_MODE]: "#f59e0b" },
 
 	// Special colors
 	purple: { default: "#7c3aed", [DARK_MODE]: "#8b5cf6" },
@@ -253,9 +260,11 @@ export const colors = stylex.defineVars({
 	skeletonBase: { default: "#f0f0f0", [DARK_MODE]: "#262626" },
 	skeletonHighlight: { default: "#e0e0e0", [DARK_MODE]: "#404040" },
 
-	// Footer colors
-	footerText: { default: "#71717a", [DARK_MODE]: "#a1a1aa" },
-	footerTextMuted: { default: "#52525b", [DARK_MODE]: "#71717a" },
+	// Footer colors. The footer stays dark in both themes.
+	footerBg: { default: "#000000", [DARK_MODE]: "#171717" },
+	footerLogo: "#ffffff",
+	footerText: "#a1a1aa",
+	footerLink: "#d4d4d8",
 
 	// Brand colors
 	brandPrimary: { default: "#034ac5", [DARK_MODE]: "#3b82f6" },

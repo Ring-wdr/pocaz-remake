@@ -126,6 +126,18 @@ formatChatTime(chat.lastMessageAt)
 // 작년: "23.11.30"
 ```
 
+### toIsoDateTime
+
+`<time>`의 `dateTime` 속성에 넣는 ISO 시각. 문자열과 Date를 모두 받고, 읽을 수 없는 값이면 `undefined`라 속성이 빠진다.
+
+```tsx
+import { formatRelativeTime, toIsoDateTime } from "@/utils/date";
+
+<time dateTime={toIsoDateTime(post.createdAt)}>
+  {formatRelativeTime(post.createdAt)}
+</time>
+```
+
 ## Usage by Context
 
 | 컨텍스트 | 권장 함수 |

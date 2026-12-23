@@ -1,4 +1,5 @@
 import * as stylex from "@stylexjs/stylex";
+import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import {
 	colors,
@@ -19,20 +20,22 @@ const styles = stylex.create({
 	subject: {
 		marginBottom: spacing.sm,
 	},
-	subjectButton: {
+	subjectTitle: {
+		margin: 0,
 		fontSize: fontSize.xl,
 		fontWeight: fontWeight.extrabold,
-		backgroundColor: "transparent",
-		borderWidth: 0,
-		padding: 0,
-		cursor: "pointer",
 		color: colors.textPrimary,
+	},
+	// 아래 "최근 게시물"과 같이 화살표를 붙여, 제목을 누르면 목록으로 간다는 것을 보여 준다
+	subjectLink: {
+		display: "inline-flex",
+		alignItems: "center",
+		color: "inherit",
 		textDecoration: "none",
 	},
 	subjectDesc: {
 		color: colors.textMuted,
 		fontSize: fontSize.md,
-		cursor: "default",
 		margin: 0,
 	},
 	emptyState: {
@@ -64,12 +67,15 @@ export default async function RecentPocaSection() {
 	return (
 		<div {...stylex.props(styles.newPoca, layoutStyles.pocaSectionMinHeight)}>
 			<div {...stylex.props(styles.subject)}>
-				<Link href="/market" {...stylex.props(styles.subjectButton)}>
-					최근 올라온 포카
-				</Link>
-				<h4 {...stylex.props(styles.subjectDesc)}>
+				<h2 {...stylex.props(styles.subjectTitle)}>
+					<Link href="/market" {...stylex.props(styles.subjectLink)}>
+						최근 올라온 포카
+						<ChevronRight size={24} aria-hidden="true" />
+					</Link>
+				</h2>
+				<p {...stylex.props(styles.subjectDesc)}>
 					어제 컴백한 내 가수가 이 세계 포카?! ✨
-				</h4>
+				</p>
 			</div>
 			{items.length === 0 ? (
 				<div {...stylex.props(styles.emptyState, layoutStyles.pocaEmptyHeight)}>

@@ -2,7 +2,7 @@
 
 import * as stylex from "@stylexjs/stylex";
 import { ChevronDown } from "lucide-react";
-import { useState } from "react";
+import { useId, useState } from "react";
 import {
 	colors,
 	fontSize,
@@ -21,7 +21,9 @@ const styles = stylex.create({
 		display: "flex",
 		alignItems: "center",
 		justifyContent: "space-between",
+		gap: spacing.xs,
 		width: "100%",
+		minHeight: "44px",
 		paddingTop: spacing.xs,
 		paddingBottom: spacing.xs,
 		paddingLeft: spacing.sm,
@@ -33,8 +35,11 @@ const styles = stylex.create({
 		borderWidth: 0,
 		cursor: "pointer",
 		textAlign: "left",
+		// 항목이 바깥을 잘라 내므로 포커스 테두리를 안쪽에 그린다
+		outlineOffset: "-2px",
 	},
 	faqIcon: {
+		flexShrink: 0,
 		color: colors.textMuted,
 		transition: "transform 0.2s ease",
 	},
@@ -42,13 +47,14 @@ const styles = stylex.create({
 		transform: "rotate(180deg)",
 	},
 	faqAnswer: {
-		paddingTop: 0,
+		paddingTop: spacing.xs,
 		paddingBottom: spacing.xs,
 		paddingLeft: spacing.sm,
 		paddingRight: spacing.sm,
 		fontSize: fontSize.md,
 		color: colors.textMuted,
 		lineHeight: 1.6,
+		whiteSpace: "pre-line",
 		borderTopWidth: 1,
 		borderTopStyle: "solid",
 		borderTopColor: colors.borderPrimary,
@@ -63,21 +69,29 @@ interface FAQ {
 
 export function FAQItem({ item }: { item: FAQ }) {
 	const [isOpen, setIsOpen] = useState(false);
+	const answerId = useId();
 
 	return (
 		<div {...stylex.props(styles.faqItem)}>
 			<button
 				type="button"
 				onClick={() => setIsOpen(!isOpen)}
+				aria-expanded={isOpen}
+				aria-controls={isOpen ? answerId : undefined}
 				{...stylex.props(styles.faqQuestion)}
 			>
 				<span>{item.question}</span>
 				<ChevronDown
 					size={18}
+					aria-hidden="true"
 					{...stylex.props(styles.faqIcon, isOpen && styles.faqIconOpen)}
 				/>
 			</button>
-			{isOpen && <div {...stylex.props(styles.faqAnswer)}>{item.answer}</div>}
+			{isOpen && (
+				<div id={answerId} {...stylex.props(styles.faqAnswer)}>
+					{item.answer}
+				</div>
+			)}
 		</div>
 	);
 }

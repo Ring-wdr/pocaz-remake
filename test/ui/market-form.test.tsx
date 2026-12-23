@@ -6,18 +6,11 @@ import type {
 } from "@/components/market/market-form";
 import { registerDom } from "../helpers/dom";
 
-const back = mock(() => {});
 const toast = { success: mock(), error: mock() };
 
 mock.module("sonner", () => ({ toast }));
 
 registerDom();
-// 앱 라우터 밖에서는 useRouter가 예외를 던지므로 back만 가진 라우터로 바꾸고, 나머지 내보내기는 그대로 둔다
-const actualNavigation = await import("next/navigation");
-mock.module("next/navigation", () => ({
-	...actualNavigation,
-	useRouter: () => ({ back }),
-}));
 
 const { act, cleanup, fireEvent, render, waitFor, within } = await import(
 	"@testing-library/react"
@@ -72,6 +65,7 @@ function renderForm(props: Partial<ComponentProps<typeof MarketForm>> = {}) {
 	const view = render(
 		<MarketForm
 			mode="edit"
+			backHref="/market/market-1"
 			initialValues={filled}
 			existingImages={existingImages}
 			onSubmit={onSubmit}
@@ -108,7 +102,8 @@ function renderForm(props: Partial<ComponentProps<typeof MarketForm>> = {}) {
 			view.queryByRole("combobox", {
 				name: "멤버",
 			}) as HTMLSelectElement | null,
-		removeButtons: () => view.queryAllByRole("button", { name: "이미지 삭제" }),
+		removeButtons: () =>
+			view.queryAllByRole("button", { name: /^상품 이미지 \d+ 삭제$/ }),
 		/** 파일 선택 창에서 파일을 고른 것처럼 change 이벤트를 보낸다 */
 		pickFiles: (...files: File[]) =>
 			fireEvent.change(view.getByLabelText("상품 이미지 업로드"), {
@@ -132,7 +127,7 @@ describe("상품 폼 (수정 모드)", () => {
 	afterEach(cleanup);
 
 	beforeEach(() => {
-		for (const fn of [back, toast.success, toast.error]) {
+		for (const fn of [toast.success, toast.error]) {
 			fn.mockClear();
 		}
 	});
@@ -413,12 +408,12 @@ describe("상품 폼 (수정 모드)", () => {
 		expect(form.imageAlts()).toHaveLength(2);
 	});
 
-	test("뒤로 가기 버튼은 이전 화면으로 돌아간다", () => {
-		const form = renderForm();
+	test("뒤로 가기는 돌아갈 화면(backHref)을 가리키는 링크다", () => {
+		const form = renderForm({ backHref: "/market/market-9" });
 
-		fireEvent.click(form.view.getByRole("button", { name: "뒤로 가기" }));
-
-		expect(back).toHaveBeenCalledTimes(1);
+		expect(
+			form.view.getByRole("link", { name: "뒤로 가기" }).getAttribute("href"),
+		).toBe("/market/market-9");
 	});
 });
 
@@ -426,7 +421,7 @@ describe("상품 폼 (등록 모드)", () => {
 	afterEach(cleanup);
 
 	beforeEach(() => {
-		for (const fn of [back, toast.success, toast.error]) {
+		for (const fn of [toast.success, toast.error]) {
 			fn.mockClear();
 		}
 	});
@@ -523,7 +518,7 @@ describe("상품 폼 (등록 모드)", () => {
 		expect(form.badgedImageSrc()).toBe(secondPreview);
 		expect(
 			within(form.view.container).queryAllByRole("button", {
-				name: "이미지 삭제",
+				name: /^상품 이미지 \d+ 삭제$/,
 			}),
 		).toHaveLength(1);
 	});
@@ -533,7 +528,7 @@ describe("상품 폼 (아티스트 태그)", () => {
 	afterEach(cleanup);
 
 	beforeEach(() => {
-		for (const fn of [back, toast.success, toast.error]) {
+		for (const fn of [toast.success, toast.error]) {
 			fn.mockClear();
 		}
 	});

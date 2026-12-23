@@ -1,11 +1,12 @@
 "use client";
 
 import * as stylex from "@stylexjs/stylex";
-import { ArrowLeft, Camera, Loader2, X } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { Camera, Loader2, X } from "lucide-react";
 import {
 	type ChangeEvent,
+	type ComponentProps,
 	useEffect,
+	useId,
 	useRef,
 	useState,
 	useTransition,
@@ -23,7 +24,7 @@ import {
 	spacing,
 } from "@/app/global-tokens.stylex";
 import { marketConditionOptions } from "@/components/market/market-condition";
-import { Button, Input } from "@/components/ui";
+import { Button, Input, SubPageHeader } from "@/components/ui";
 import type { ArtistCatalogGroup, MarketCondition } from "@/types/entities";
 
 const MAX_IMAGE_COUNT = 10;
@@ -62,6 +63,8 @@ export interface MarketFormSubmitValues
 
 export interface MarketFormProps {
 	mode: "create" | "edit";
+	/** 앱 안에서 보던 이전 화면이 없을 때 뒤로 가기가 갈 화면 */
+	backHref: ComponentProps<typeof SubPageHeader>["backHref"];
 	/** 폼을 처음 채울 값. 마운트할 때 한 번만 읽는다. 등록에서는 생략하면 빈 폼이다 */
 	initialValues?: MarketFormValues;
 	/** 수정할 상품에 이미 올라가 있는 이미지. 등록에서는 생략한다 */
@@ -118,37 +121,6 @@ const styles = stylex.create({
 		display: "flex",
 		flexDirection: "column",
 		backgroundColor: colors.bgPrimary,
-		minHeight: "100vh",
-	},
-	header: {
-		display: "flex",
-		alignItems: "center",
-		justifyContent: "space-between",
-		paddingTop: "16px",
-		paddingBottom: "16px",
-		paddingLeft: "14px",
-		paddingRight: "14px",
-		borderBottomWidth: 1,
-		borderBottomStyle: "solid",
-		borderBottomColor: colors.borderPrimary,
-	},
-	backButton: {
-		display: "flex",
-		alignItems: "center",
-		justifyContent: "center",
-		width: size.touchTarget,
-		height: size.touchTarget,
-		backgroundColor: "transparent",
-		borderWidth: 0,
-		cursor: "pointer",
-		fontSize: fontSize.xl,
-		color: colors.textPrimary,
-	},
-	headerTitle: {
-		fontSize: fontSize.lg,
-		fontWeight: fontWeight.bold,
-		color: colors.textPrimary,
-		margin: 0,
 	},
 	content: {
 		flex: 1,
@@ -187,6 +159,7 @@ const styles = stylex.create({
 		paddingBottom: "8px",
 	},
 	imageUploadButton: {
+		position: "relative",
 		display: "flex",
 		flexDirection: "column",
 		alignItems: "center",
@@ -196,7 +169,10 @@ const styles = stylex.create({
 		backgroundColor: colors.bgSecondary,
 		borderWidth: 2,
 		borderStyle: "dashed",
-		borderColor: colors.borderPrimary,
+		borderColor: {
+			default: colors.borderPrimary,
+			":focus-within": colors.accentPrimary,
+		},
 		borderRadius: radius.md,
 		cursor: "pointer",
 		flexShrink: 0,
@@ -237,30 +213,34 @@ const styles = stylex.create({
 		fontWeight: fontWeight.semibold,
 		borderRadius: radius.xs,
 	},
+	// 가로로 스크롤되는 영역은 바깥으로 나온 부분을 잘라 내므로 사진 안쪽에 둔다
 	removeImageButton: {
 		position: "absolute",
-		top: "-8px",
-		right: "-8px",
-		width: size.iconButton,
-		height: size.iconButton,
+		top: "4px",
+		right: "4px",
+		width: "32px",
+		height: "32px",
 		display: "flex",
 		alignItems: "center",
 		justifyContent: "center",
-		backgroundColor: colors.bgInverse,
-		color: colors.textInverse,
+		backgroundColor: "rgba(0,0,0,0.6)",
+		color: "#fff",
 		borderWidth: 0,
 		borderRadius: radius.full,
 		cursor: "pointer",
 		fontSize: fontSize.md,
 	},
+	// 보이지만 않게 버튼 위에 덮는다. display: none이면 키보드로 갈 수 없다
 	hiddenInput: {
-		display: "none",
+		position: "absolute",
+		top: 0,
+		left: 0,
+		width: "100%",
+		height: "100%",
+		opacity: 0,
+		cursor: "pointer",
 	},
 	priceSuffix: {
-		position: "absolute",
-		right: "16px",
-		top: "50%",
-		transform: "translateY(-50%)",
 		fontSize: fontSize.base,
 		fontWeight: fontWeight.medium,
 		color: colors.textMuted,
@@ -273,6 +253,7 @@ const styles = stylex.create({
 	},
 	select: {
 		width: "100%",
+		minHeight: "44px",
 		paddingTop: spacing.xs,
 		paddingBottom: spacing.xs,
 		paddingLeft: spacing.sm,
@@ -323,7 +304,6 @@ const styles = stylex.create({
 		borderStyle: "solid",
 		borderColor: colors.borderPrimary,
 		borderRadius: radius.md,
-		outline: "none",
 		resize: "vertical",
 		fontFamily: "inherit",
 		transition: "border-color 0.2s ease",
@@ -369,6 +349,13 @@ const styles = stylex.create({
 		borderTopColor: colors.borderPrimary,
 		zIndex: 10,
 	},
+	missingHint: {
+		margin: 0,
+		marginBottom: spacing.xxs,
+		fontSize: fontSize.sm,
+		color: colors.textMuted,
+		textAlign: "center",
+	},
 });
 
 interface ImagePreviewProps {
@@ -390,12 +377,12 @@ function ImagePreview({ src, index, onRemove }: ImagePreviewProps) {
 				<span {...stylex.props(styles.mainImageBadge)}>대표</span>
 			)}
 			<button
-				aria-label="이미지 삭제"
+				aria-label={`상품 이미지 ${index + 1} 삭제`}
 				type="button"
 				onClick={onRemove}
 				{...stylex.props(styles.removeImageButton)}
 			>
-				<X size={14} />
+				<X size={16} />
 			</button>
 		</div>
 	);
@@ -410,12 +397,12 @@ function ImagePreview({ src, index, onRemove }: ImagePreviewProps) {
  */
 export function MarketForm({
 	mode,
+	backHref,
 	initialValues = emptyValues,
 	existingImages = [],
 	groups = [],
 	onSubmit,
 }: MarketFormProps) {
-	const router = useRouter();
 	const [isPending, startTransition] = useTransition();
 	const [newImages, setNewImages] = useState<SelectedImage[]>([]);
 	const [removedImageIds, setRemovedImageIds] = useState<string[]>([]);
@@ -438,6 +425,7 @@ export function MarketForm({
 	});
 	// 미리보기용 object URL. 지울 때 바로 해제하고, 남은 것은 폼이 사라질 때 한꺼번에 해제한다
 	const previewUrls = useRef(new Set<string>());
+	const missingHintId = useId();
 
 	useEffect(() => {
 		const urls = previewUrls.current;
@@ -463,12 +451,15 @@ export function MarketForm({
 	const hasCondition = condition !== null;
 	const hasPrice = price.trim().length > 0;
 
-	const isFormValid =
-		hasImages &&
-		hasTitle &&
-		hasCondition &&
-		hasDescription &&
-		(hasPrice || isNegotiable);
+	// 저장 버튼이 왜 잠겨 있는지 알 수 있게, 아직 채우지 않은 항목을 화면 순서대로 알려 준다
+	const missingFields = [
+		!hasImages && "이미지",
+		!hasTitle && "상품명",
+		!hasPrice && !isNegotiable && "가격",
+		!hasCondition && "상태",
+		!hasDescription && "설명",
+	].filter((field) => field !== false);
+	const isFormValid = missingFields.length === 0;
 	const isDisabled = !isFormValid || isPending;
 
 	const handleImageUpload = (event: ChangeEvent<HTMLInputElement>) => {
@@ -571,18 +562,7 @@ export function MarketForm({
 
 	return (
 		<div {...stylex.props(styles.container)}>
-			<header {...stylex.props(styles.header)}>
-				<button
-					aria-label="뒤로 가기"
-					type="button"
-					onClick={() => router.back()}
-					{...stylex.props(styles.backButton)}
-				>
-					<ArrowLeft size={24} />
-				</button>
-				<h1 {...stylex.props(styles.headerTitle)}>{copy.title}</h1>
-				<div {...stylex.props(styles.backButton)} aria-hidden="true" />
-			</header>
+			<SubPageHeader title={copy.title} backHref={backHref} />
 
 			<div {...stylex.props(styles.content)}>
 				<fieldset {...stylex.props(styles.fieldset)}>
@@ -675,7 +655,8 @@ export function MarketForm({
 				<div {...stylex.props(styles.formGroup)}>
 					<Input
 						label="가격"
-						required
+						// 협상 가능을 켜면 가격을 비워 둘 수 있다(가격협의)
+						required={!isNegotiable}
 						type="text"
 						inputMode="numeric"
 						placeholder="가격을 입력해주세요"
@@ -742,12 +723,18 @@ export function MarketForm({
 			</div>
 
 			<div {...stylex.props(styles.bottomButtonContainer)}>
+				{!isFormValid && (
+					<p id={missingHintId} {...stylex.props(styles.missingHint)}>
+						남은 필수 항목: {missingFields.join(", ")}
+					</p>
+				)}
 				<Button
 					type="button"
 					onClick={handleSubmit}
 					disabled={isDisabled}
 					aria-label={copy.submit}
 					aria-busy={isPending}
+					aria-describedby={isFormValid ? undefined : missingHintId}
 					fullWidth
 				>
 					{isPending ? (

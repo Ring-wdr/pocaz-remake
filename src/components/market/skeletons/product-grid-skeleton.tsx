@@ -15,8 +15,9 @@ const shimmer = stylex.keyframes({
 const styles = stylex.create({
 	grid: {
 		display: "grid",
-		gridTemplateColumns: "repeat(2, 1fr)",
-		gap: spacing.xs,
+		gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+		columnGap: spacing.xs,
+		rowGap: spacing.sm,
 	},
 	item: {
 		display: "flex",

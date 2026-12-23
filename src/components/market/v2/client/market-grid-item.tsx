@@ -13,7 +13,7 @@ import {
 } from "@/app/global-tokens.stylex";
 import { formatArtistTag } from "@/components/market/artist-tag";
 import { formatMarketTraits } from "@/components/market/market-condition";
-import { formatRelativeTime } from "@/utils/date";
+import { formatRelativeTime, toIsoDateTime } from "@/utils/date";
 import type { MarketListItem } from "../types";
 
 const styles = stylex.create({
@@ -142,15 +142,6 @@ function formatPrice(price: number | null) {
 	return price ? `${price.toLocaleString()}원` : "가격협의";
 }
 
-/**
- * `<time dateTime>`에 넣는 ISO 시각. Eden은 응답의 날짜 문자열을 Date로 바꿔 주므로 문자열과 Date를 모두 받는다
- * (Date를 그대로 속성에 넣으면 서버와 브라우저의 시간대에 따라 다른 글자가 된다). 읽을 수 없는 값이면 undefined.
- */
-function toDateTime(value: string | Date): string | undefined {
-	const date = new Date(value);
-	return Number.isNaN(date.getTime()) ? undefined : date.toISOString();
-}
-
 type MarketGridItemProps = {
 	item: MarketListItem;
 };
@@ -199,7 +190,7 @@ export default function MarketGridItem({ item }: MarketGridItemProps) {
 					<span aria-hidden="true">·</span>
 					{/* 서버가 그린 시각과 브라우저가 이어받는 시각이 분 경계에서 어긋날 수 있어 불일치 경고를 끈다 */}
 					<time
-						dateTime={toDateTime(item.createdAt)}
+						dateTime={toIsoDateTime(item.createdAt)}
 						suppressHydrationWarning
 						{...stylex.props(styles.postedAt)}
 					>
@@ -207,7 +198,7 @@ export default function MarketGridItem({ item }: MarketGridItemProps) {
 					</time>
 				</p>
 				{artistTag && <p {...stylex.props(styles.artistTag)}>{artistTag}</p>}
-				<h3 {...stylex.props(styles.title)}>{item.title}</h3>
+				<h2 {...stylex.props(styles.title)}>{item.title}</h2>
 				<div {...stylex.props(styles.priceRow)}>
 					<span {...stylex.props(styles.price)}>{formatPrice(item.price)}</span>
 					{traits && <span {...stylex.props(styles.traits)}>{traits}</span>}

@@ -7,8 +7,6 @@ import {
 	useQueryClient,
 	useSuspenseQuery,
 } from "@tanstack/react-query";
-import { ArrowLeft } from "lucide-react";
-import Link from "next/link";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import {
@@ -20,7 +18,7 @@ import {
 } from "@/app/global-tokens.stylex";
 import { Footer } from "@/components/home";
 import { QueryErrorBoundary } from "@/components/providers/query-error-boundary";
-import { Skeleton } from "@/components/ui";
+import { Skeleton, SubPageHeader } from "@/components/ui";
 import { notificationSettingsQueryOptions } from "@/lib/queries/notifications";
 import type { NotificationSettingKey } from "@/types/entities";
 import { api } from "@/utils/eden";
@@ -31,38 +29,6 @@ const styles = stylex.create({
 		display: "flex",
 		flexDirection: "column",
 		backgroundColor: colors.bgPrimary,
-	},
-	header: {
-		display: "flex",
-		alignItems: "center",
-		gap: spacing.xs,
-		paddingTop: spacing.sm,
-		paddingBottom: spacing.sm,
-		paddingLeft: spacing.sm,
-		paddingRight: spacing.sm,
-		borderBottomWidth: 1,
-		borderBottomStyle: "solid",
-		borderBottomColor: colors.borderPrimary,
-	},
-	backButton: {
-		display: "flex",
-		alignItems: "center",
-		justifyContent: "center",
-		width: "36px",
-		height: "36px",
-		color: colors.textSecondary,
-		backgroundColor: "transparent",
-		borderWidth: 0,
-		borderRadius: radius.sm,
-		cursor: "pointer",
-		textDecoration: "none",
-	},
-	headerTitle: {
-		flex: 1,
-		fontSize: fontSize.lg,
-		fontWeight: fontWeight.semibold,
-		color: colors.textSecondary,
-		margin: 0,
 	},
 	content: {
 		flex: 1,
@@ -330,16 +296,7 @@ function NotificationSettingsSkeleton() {
 export default function NotificationSettingsPage() {
 	return (
 		<div {...stylex.props(styles.container)}>
-			<header {...stylex.props(styles.header)}>
-				<Link
-					aria-label="설정으로 돌아가기"
-					href="/mypage/settings"
-					{...stylex.props(styles.backButton)}
-				>
-					<ArrowLeft size={20} />
-				</Link>
-				<h1 {...stylex.props(styles.headerTitle)}>알림 설정</h1>
-			</header>
+			<SubPageHeader title="알림 설정" backHref="/mypage/settings" />
 
 			<div {...stylex.props(styles.content)}>
 				<div {...stylex.props(styles.section)}>

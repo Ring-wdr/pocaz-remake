@@ -2,7 +2,7 @@
 
 import * as stylex from "@stylexjs/stylex";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, MoreVertical, Send } from "lucide-react";
+import { MoreVertical, Send, User } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type React from "react";
@@ -18,7 +18,7 @@ import {
 	size,
 	spacing,
 } from "@/app/global-tokens.stylex";
-import { confirmAction } from "@/components/ui";
+import { BackLink, confirmAction } from "@/components/ui";
 import { useCallbackRef } from "@/hooks/use-callback-ref";
 import { useEventListener } from "@/hooks/use-event-listener";
 import { useChatMessages } from "@/lib/hooks/use-chat-messages";
@@ -79,21 +79,9 @@ const styles = stylex.create({
 		borderBottomStyle: "solid",
 		borderBottomColor: colors.borderPrimary,
 	},
-	backButton: {
-		display: "flex",
-		alignItems: "center",
-		justifyContent: "center",
-		width: "36px",
-		height: "36px",
-		backgroundColor: "transparent",
-		borderWidth: 0,
-		cursor: "pointer",
-		color: colors.textTertiary,
-		fontSize: fontSize.xl,
-		textDecoration: "none",
-	},
 	partnerInfo: {
 		flex: 1,
+		minWidth: 0,
 		display: "flex",
 		alignItems: "center",
 		gap: spacing.xxs,
@@ -108,13 +96,26 @@ const styles = stylex.create({
 		textDecoration: "none",
 	},
 	avatar: {
+		flexShrink: 0,
 		width: size.touchTarget,
 		height: size.touchTarget,
 		borderRadius: radius.lg,
 		objectFit: "cover",
 		backgroundColor: colors.bgTertiary,
 	},
+	avatarPlaceholder: {
+		display: "flex",
+		alignItems: "center",
+		justifyContent: "center",
+		color: colors.textMuted,
+	},
+	partnerText: {
+		minWidth: 0,
+	},
 	partnerName: {
+		overflow: "hidden",
+		textOverflow: "ellipsis",
+		whiteSpace: "nowrap",
 		fontSize: fontSize.base,
 		fontWeight: fontWeight.semibold,
 		color: colors.textSecondary,
@@ -132,13 +133,14 @@ const styles = stylex.create({
 		display: "flex",
 		alignItems: "center",
 		justifyContent: "center",
-		width: "36px",
-		height: "36px",
+		flexShrink: 0,
+		width: size.touchTarget,
+		height: size.touchTarget,
 		backgroundColor: "transparent",
 		borderWidth: 0,
+		borderRadius: radius.sm,
 		cursor: "pointer",
 		color: colors.textTertiary,
-		fontSize: "20px",
 	},
 	messages: {
 		flex: 1,
@@ -154,21 +156,6 @@ const styles = stylex.create({
 		flex: 1,
 		minHeight: 0,
 		width: "100%",
-	},
-	dateGroup: {
-		textAlign: "center",
-		marginBottom: spacing.sm,
-	},
-	dateBadge: {
-		display: "inline-block",
-		fontSize: fontSize.sm,
-		color: colors.textMuted,
-		backgroundColor: colors.borderPrimary,
-		paddingTop: spacing.xxxs,
-		paddingBottom: spacing.xxxs,
-		paddingLeft: spacing.xs,
-		paddingRight: spacing.xs,
-		borderRadius: radius.md,
 	},
 	messageRow: {
 		display: "flex",
@@ -210,6 +197,17 @@ const styles = stylex.create({
 		marginLeft: spacing.xxs,
 		marginRight: spacing.xxs,
 	},
+	srOnly: {
+		position: "absolute",
+		width: "1px",
+		height: "1px",
+		padding: 0,
+		margin: "-1px",
+		overflow: "hidden",
+		clip: "rect(0, 0, 0, 0)",
+		whiteSpace: "nowrap",
+		borderWidth: 0,
+	},
 	messageTimeMine: {
 		textAlign: "right",
 	},
@@ -236,6 +234,8 @@ const styles = stylex.create({
 	},
 	inputWrap: {
 		flex: 1,
+		minWidth: 0,
+		minHeight: size.touchTarget,
 		display: "flex",
 		alignItems: "center",
 		paddingTop: spacing.xxs,
@@ -244,19 +244,28 @@ const styles = stylex.create({
 		paddingRight: spacing.xs,
 		backgroundColor: colors.bgTertiary,
 		borderRadius: radius.lg,
+		// 입력칸 대신 둥근 바탕에 포커스 테두리를 그린다
+		outlineWidth: 2,
+		outlineStyle: {
+			default: "none",
+			":focus-within": "solid",
+		},
+		outlineColor: colors.accentPrimary,
 	},
 	input: {
 		flex: 1,
+		minWidth: 0,
 		fontSize: fontSize.md,
 		backgroundColor: "transparent",
 		borderWidth: 0,
-		outline: "none",
+		outlineWidth: 0,
 		color: colors.textSecondary,
 		"::placeholder": {
 			color: colors.textPlaceholder,
 		},
 	},
 	sendButton: {
+		flexShrink: 0,
 		display: "flex",
 		alignItems: "center",
 		justifyContent: "center",
@@ -270,7 +279,8 @@ const styles = stylex.create({
 		fontSize: fontSize.lg,
 	},
 	sendButtonDisabled: {
-		backgroundColor: colors.borderPrimary,
+		backgroundColor: colors.bgTertiary,
+		color: colors.textPlaceholder,
 		cursor: "default",
 	},
 	// 실패 메시지 스타일
@@ -280,6 +290,7 @@ const styles = stylex.create({
 		alignItems: "flex-end",
 	},
 	failedBubble: {
+		color: colors.textPrimary,
 		backgroundColor: colors.statusErrorBg,
 		borderWidth: 1,
 		borderStyle: "solid",
@@ -487,10 +498,10 @@ export default function ChatRoom({
 	const sendImageMessage = useCallback(
 		async (imageUrl: string) => {
 			setIsSending(true);
-			try {
-				const content = `${IMAGE_PREFIX}${imageUrl}`;
-				const { clientId } = appendLocal(content);
+			const content = `${IMAGE_PREFIX}${imageUrl}`;
+			const { clientId } = appendLocal(content);
 
+			try {
 				const { data: messageData, error: messageError } = await api.chat
 					.rooms({ id: roomId })
 					.messages.post({ content });
@@ -505,6 +516,7 @@ export default function ChatRoom({
 			} catch (err) {
 				console.error("Image send error:", err);
 				toast.error("이미지 전송에 실패했어요.");
+				markAsFailed(clientId);
 			} finally {
 				setIsSending(false);
 			}
@@ -556,6 +568,7 @@ export default function ChatRoom({
 				"정말 채팅방을 나가시겠습니까? 대화 내용은 복구할 수 없습니다.",
 			confirmText: "나가기",
 			cancelText: "취소",
+			isDestructive: true,
 		});
 		if (!confirmed) return;
 
@@ -600,14 +613,16 @@ export default function ChatRoom({
 			{partner?.profileImage ? (
 				<img
 					src={partner.profileImage}
-					alt={displayName}
+					alt=""
 					{...stylex.props(styles.avatar)}
 				/>
 			) : (
-				<div {...stylex.props(styles.avatar)} />
+				<div {...stylex.props(styles.avatar, styles.avatarPlaceholder)}>
+					<User size={20} aria-hidden="true" />
+				</div>
 			)}
-			<div>
-				<h2 {...stylex.props(styles.partnerName)}>{displayName}</h2>
+			<div {...stylex.props(styles.partnerText)}>
+				<h1 {...stylex.props(styles.partnerName)}>{displayName}</h1>
 				<div {...stylex.props(styles.memberCount)}>
 					{members.length > 2 && `${members.length}명 참여`}
 					<OnlineStatusBadge onlineCount={onlineUsers.length} />
@@ -619,14 +634,8 @@ export default function ChatRoom({
 	return (
 		<div data-chat-container {...stylex.props(styles.container)}>
 			<div {...stylex.props(styles.topSection)}>
-				<div {...stylex.props(styles.header)}>
-					<Link
-						aria-label="채팅 목록으로 돌아가기"
-						href="/chat/list"
-						{...stylex.props(styles.backButton)}
-					>
-						<ArrowLeft size={24} />
-					</Link>
+				<header {...stylex.props(styles.header)}>
+					<BackLink href="/chat/list" />
 					<div {...stylex.props(styles.partnerInfo)}>
 						{partnerProfileHref ? (
 							<Link
@@ -646,9 +655,9 @@ export default function ChatRoom({
 						onClick={handleOpenMenu}
 						{...stylex.props(styles.menuButton)}
 					>
-						<MoreVertical size={20} />
+						<MoreVertical size={20} aria-hidden="true" />
 					</button>
-				</div>
+				</header>
 
 				{market && (
 					<ChatMarketBanner
@@ -700,10 +709,14 @@ export default function ChatRoom({
 												isFailed && styles.failedBubble,
 											)}
 										>
+											{/* 말풍선의 좌우와 색으로만 구분되는 보낸 사람을 화면 낭독기에도 알려 준다 */}
+											<span {...stylex.props(styles.srOnly)}>
+												{isMine ? "나" : message.user.nickname}:
+											</span>
 											{isImage && imageUrl ? (
 												<img
 													src={imageUrl}
-													alt="전송한 이미지"
+													alt="보낸 사진"
 													{...stylex.props(styles.imagePreview)}
 												/>
 											) : (
@@ -774,7 +787,10 @@ export default function ChatRoom({
 				<div {...stylex.props(styles.inputWrap)}>
 					<input
 						type="text"
+						aria-label="메시지"
 						placeholder="메시지를 입력하세요"
+						autoComplete="off"
+						enterKeyHint="send"
 						value={inputValue}
 						onChange={(e) => setInputValue(e.target.value)}
 						onKeyDown={handleKeyDown}
@@ -791,7 +807,7 @@ export default function ChatRoom({
 						(!inputValue.trim() || isSending) && styles.sendButtonDisabled,
 					)}
 				>
-					<Send size={18} />
+					<Send size={18} aria-hidden="true" />
 				</button>
 			</div>
 		</div>

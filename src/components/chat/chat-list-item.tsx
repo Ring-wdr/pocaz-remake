@@ -84,20 +84,26 @@ const styles = stylex.create({
 		display: "flex",
 		justifyContent: "space-between",
 		alignItems: "center",
+		gap: spacing.xxs,
 		marginBottom: spacing.xxxs,
 	},
 	nameWrap: {
+		minWidth: 0,
 		display: "flex",
 		alignItems: "center",
 		gap: "6px",
 	},
 	name: {
+		overflow: "hidden",
+		textOverflow: "ellipsis",
+		whiteSpace: "nowrap",
 		fontSize: "15px",
 		fontWeight: fontWeight.semibold,
 		color: colors.textSecondary,
 		margin: 0,
 	},
 	memberCount: {
+		flexShrink: 0,
 		fontSize: "11px",
 		color: colors.textMuted,
 		backgroundColor: colors.bgTertiary,
@@ -131,6 +137,7 @@ const styles = stylex.create({
 		fontWeight: fontWeight.semibold,
 	},
 	rightInfo: {
+		flexShrink: 0,
 		display: "flex",
 		alignItems: "center",
 		gap: spacing.xxs,
@@ -184,24 +191,24 @@ export function ChatListItem({ room }: ChatListItemProps) {
 				{displayMember?.profileImage ? (
 					<img
 						src={displayMember.profileImage}
-						alt={roomName}
+						alt=""
 						{...stylex.props(styles.avatarImage)}
 					/>
 				) : (
 					<div {...stylex.props(styles.avatarImage)}>
-						<User size={24} />
+						<User size={24} aria-hidden="true" />
 					</div>
 				)}
 				{isTrading && (
 					<div {...stylex.props(styles.tradingBadge)}>
-						<ShoppingBag size={10} color="white" />
+						<ShoppingBag size={10} color="white" aria-label="거래 채팅" />
 					</div>
 				)}
 			</div>
 			<div {...stylex.props(styles.content)}>
 				<div {...stylex.props(styles.header)}>
 					<div {...stylex.props(styles.nameWrap)}>
-						<h3 {...stylex.props(styles.name)}>{roomName}</h3>
+						<h2 {...stylex.props(styles.name)}>{roomName}</h2>
 						{room.members.length > 2 && (
 							<span {...stylex.props(styles.memberCount)}>
 								{room.members.length}명

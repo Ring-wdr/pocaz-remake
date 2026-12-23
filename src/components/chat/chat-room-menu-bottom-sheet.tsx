@@ -72,7 +72,7 @@ export function ChatRoomMenuBottomSheet({
 						isLeaving && styles.menuItemDisabled,
 					)}
 				>
-					<DoorOpen size={20} />
+					<DoorOpen size={20} aria-hidden="true" />
 					{isLeaving ? "나가는 중..." : "채팅방 나가기"}
 				</button>
 			</div>

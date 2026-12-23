@@ -285,9 +285,9 @@ export default function SalesListClient({ products }: SalesListClientProps) {
 									>
 										{statusLabels[status]}
 									</span>
-									<h3 {...stylex.props(styles.productTitle)}>
+									<h2 {...stylex.props(styles.productTitle)}>
 										{product.title}
-									</h3>
+									</h2>
 									<p {...stylex.props(styles.productPrice)}>
 										{product.price
 											? `${product.price.toLocaleString()}원`

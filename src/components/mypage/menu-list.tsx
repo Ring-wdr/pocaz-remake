@@ -150,14 +150,14 @@ export default function MenuList() {
 		<div {...stylex.props(styles.container)}>
 			{menuItems.map((section) => (
 				<section key={section.id} {...stylex.props(mypageStyles.section)}>
-					<h3
+					<h2
 						{...stylex.props(
 							mypageStyles.sectionHeader,
 							mypageStyles.sectionTitle,
 						)}
 					>
 						{section.title}
-					</h3>
+					</h2>
 					<div {...stylex.props(mypageStyles.card)}>
 						{section.items.map((item) => {
 							const IconComponent = item.icon;

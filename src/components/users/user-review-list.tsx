@@ -14,7 +14,7 @@ import {
 	spacing,
 } from "@/app/global-tokens.stylex";
 import LoadMoreForm from "@/components/market/v2/client/load-more-form";
-import { formatRelativeTime } from "@/utils/date";
+import { formatRelativeTime, toIsoDateTime } from "@/utils/date";
 import { api } from "@/utils/eden";
 
 const styles = stylex.create({
@@ -46,7 +46,7 @@ const styles = stylex.create({
 	stars: {
 		display: "inline-flex",
 		alignItems: "center",
-		color: colors.statusWarning,
+		color: colors.rating,
 	},
 	time: {
 		flexShrink: 0,
@@ -71,6 +71,8 @@ const styles = stylex.create({
 		color: colors.textMuted,
 	},
 	metaLink: {
+		paddingTop: "8px",
+		paddingBottom: "8px",
 		color: "inherit",
 		textDecoration: "none",
 	},
@@ -186,7 +188,7 @@ export default function UserReviewList({
 	if (items.length === 0) {
 		return (
 			<div {...stylex.props(styles.empty)}>
-				<Star size={48} />
+				<Star size={48} aria-hidden="true" />
 				<p {...stylex.props(styles.emptyText)}>아직 받은 후기가 없어요</p>
 			</div>
 		);
@@ -214,7 +216,7 @@ export default function UserReviewList({
 							</span>
 							{/* 지금 시각으로 계산하므로 서버가 그린 문구와 달라도 하이드레이션 경고를 내지 않는다 */}
 							<time
-								dateTime={review.createdAt}
+								dateTime={toIsoDateTime(review.createdAt)}
 								suppressHydrationWarning
 								{...stylex.props(styles.time)}
 							>

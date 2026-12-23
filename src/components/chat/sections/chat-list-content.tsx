@@ -55,7 +55,7 @@ interface ErrorFallbackProps {
 
 function ErrorFallback({ title, description }: ErrorFallbackProps) {
 	return (
-		<div {...stylex.props(styles.errorContainer)}>
+		<div role="alert" {...stylex.props(styles.errorContainer)}>
 			<p {...stylex.props(styles.errorTitle)}>{title}</p>
 			{description && <p {...stylex.props(styles.errorDesc)}>{description}</p>}
 		</div>

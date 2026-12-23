@@ -111,7 +111,7 @@ const styles = stylex.create({
 		},
 	},
 	starActive: {
-		color: colors.statusWarning,
+		color: colors.rating,
 	},
 	ratingHint: {
 		margin: 0,

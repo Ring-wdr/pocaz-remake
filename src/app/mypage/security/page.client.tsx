@@ -1,14 +1,7 @@
 "use client";
 
 import * as stylex from "@stylexjs/stylex";
-import {
-	AlertTriangle,
-	ArrowLeft,
-	Loader2,
-	LogOut,
-	Trash2,
-} from "lucide-react";
-import Link from "next/link";
+import { AlertTriangle, Loader2, LogOut, Trash2 } from "lucide-react";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import {
@@ -24,6 +17,8 @@ import {
 	WITHDRAW_DELETED_NOTICE,
 	WITHDRAW_KEPT_NOTICE,
 } from "@/components/mypage/withdraw-notice";
+import { SubPageHeader } from "@/components/ui";
+import { ConfirmModal } from "@/components/ui/modal";
 import { useSignOut } from "@/lib/hooks/use-sign-out";
 import { api } from "@/utils/eden";
 
@@ -49,38 +44,6 @@ const styles = stylex.create({
 		display: "flex",
 		flexDirection: "column",
 		backgroundColor: colors.bgPrimary,
-	},
-	header: {
-		display: "flex",
-		alignItems: "center",
-		gap: spacing.xs,
-		paddingTop: spacing.sm,
-		paddingBottom: spacing.sm,
-		paddingLeft: spacing.sm,
-		paddingRight: spacing.sm,
-		borderBottomWidth: 1,
-		borderBottomStyle: "solid",
-		borderBottomColor: colors.borderPrimary,
-	},
-	backButton: {
-		display: "flex",
-		alignItems: "center",
-		justifyContent: "center",
-		width: "36px",
-		height: "36px",
-		color: colors.textSecondary,
-		backgroundColor: "transparent",
-		borderWidth: 0,
-		borderRadius: radius.sm,
-		cursor: "pointer",
-		textDecoration: "none",
-	},
-	headerTitle: {
-		flex: 1,
-		fontSize: fontSize.lg,
-		fontWeight: fontWeight.semibold,
-		color: colors.textSecondary,
-		margin: 0,
 	},
 	content: {
 		flex: 1,
@@ -112,15 +75,20 @@ const styles = stylex.create({
 		display: "flex",
 		justifyContent: "space-between",
 		alignItems: "center",
+		gap: spacing.sm,
 		paddingTop: spacing.xxs,
 		paddingBottom: spacing.xxs,
 	},
 	infoLabel: {
+		flexShrink: 0,
 		fontSize: fontSize.md,
 		color: colors.textMuted,
 		margin: 0,
 	},
 	infoValue: {
+		minWidth: 0,
+		overflowWrap: "anywhere",
+		textAlign: "right",
 		fontSize: fontSize.md,
 		fontWeight: fontWeight.medium,
 		color: colors.textSecondary,
@@ -147,6 +115,8 @@ const styles = stylex.create({
 		borderBottomColor: colors.borderPrimary,
 		cursor: "pointer",
 		textAlign: "left",
+		// 목록이 바깥을 잘라 내므로 포커스 테두리를 안쪽에 그린다
+		outlineOffset: "-2px",
 	},
 	itemLast: {
 		borderBottomWidth: 0,
@@ -191,90 +161,6 @@ const styles = stylex.create({
 		lineHeight: 1.5,
 		margin: 0,
 	},
-	modal: {
-		position: "fixed",
-		top: 0,
-		left: 0,
-		right: 0,
-		bottom: 0,
-		display: "flex",
-		alignItems: "center",
-		justifyContent: "center",
-		backgroundColor: "rgba(0,0,0,0.5)",
-		zIndex: 1000,
-	},
-	modalContent: {
-		width: "90%",
-		maxWidth: "320px",
-		backgroundColor: colors.bgPrimary,
-		borderRadius: radius.lg,
-		overflow: "hidden",
-	},
-	modalHeader: {
-		display: "flex",
-		alignItems: "center",
-		justifyContent: "center",
-		gap: spacing.xxs,
-		paddingTop: spacing.md,
-		paddingBottom: spacing.xs,
-		paddingLeft: spacing.md,
-		paddingRight: spacing.md,
-	},
-	modalTitle: {
-		fontSize: fontSize.lg,
-		fontWeight: fontWeight.bold,
-		color: colors.textPrimary,
-		margin: 0,
-	},
-	modalBody: {
-		paddingTop: spacing.xs,
-		paddingBottom: spacing.md,
-		paddingLeft: spacing.md,
-		paddingRight: spacing.md,
-	},
-	modalText: {
-		fontSize: fontSize.md,
-		color: colors.textMuted,
-		textAlign: "center",
-		lineHeight: 1.5,
-		margin: 0,
-	},
-	modalTextStrong: {
-		color: colors.statusError,
-		fontWeight: fontWeight.semibold,
-	},
-	modalActions: {
-		display: "flex",
-		borderTopWidth: 1,
-		borderTopStyle: "solid",
-		borderTopColor: colors.borderPrimary,
-	},
-	modalButton: {
-		display: "flex",
-		alignItems: "center",
-		justifyContent: "center",
-		gap: spacing.xxs,
-		flex: 1,
-		paddingTop: spacing.xs,
-		paddingBottom: spacing.xs,
-		fontSize: fontSize.md,
-		fontWeight: fontWeight.semibold,
-		backgroundColor: "transparent",
-		borderWidth: 0,
-		cursor: "pointer",
-	},
-	modalButtonCancel: {
-		color: colors.textMuted,
-		borderRightWidth: 1,
-		borderRightStyle: "solid",
-		borderRightColor: colors.borderPrimary,
-	},
-	modalButtonDanger: {
-		color: colors.statusError,
-	},
-	modalButtonPrimary: {
-		color: colors.accentPrimary,
-	},
 });
 
 type ModalType = "logout" | "delete" | null;
@@ -299,8 +185,6 @@ export default function SecurityPageClient({
 				toast.error("로그아웃에 실패했습니다. 다시 시도해 주세요.", {
 					id: "logout",
 				});
-			} finally {
-				setActiveModal(null);
 			}
 		});
 	};
@@ -331,8 +215,6 @@ export default function SecurityPageClient({
 						id: "delete",
 					});
 				}
-			} finally {
-				setActiveModal(null);
 			}
 		});
 	};
@@ -341,16 +223,7 @@ export default function SecurityPageClient({
 
 	return (
 		<div {...stylex.props(styles.container)}>
-			<header {...stylex.props(styles.header)}>
-				<Link
-					aria-label="설정으로 돌아가기"
-					href="/mypage/settings"
-					{...stylex.props(styles.backButton)}
-				>
-					<ArrowLeft size={20} />
-				</Link>
-				<h1 {...stylex.props(styles.headerTitle)}>보안</h1>
-			</header>
+			<SubPageHeader title="보안" backHref="/mypage/settings" />
 
 			<div {...stylex.props(styles.content)}>
 				<div {...stylex.props(styles.section)}>
@@ -426,100 +299,30 @@ export default function SecurityPageClient({
 			</div>
 
 			{activeModal === "logout" && (
-				<div {...stylex.props(styles.modal)}>
-					<div {...stylex.props(styles.modalContent)}>
-						<div {...stylex.props(styles.modalHeader)}>
-							<LogOut size={20} />
-							<h3 {...stylex.props(styles.modalTitle)}>로그아웃</h3>
-						</div>
-						<div {...stylex.props(styles.modalBody)}>
-							<p {...stylex.props(styles.modalText)}>
-								정말로 로그아웃하시겠습니까?
-							</p>
-						</div>
-						<div {...stylex.props(styles.modalActions)}>
-							<button
-								type="button"
-								onClick={() => setActiveModal(null)}
-								disabled={isLoggingOut}
-								{...stylex.props(
-									styles.modalButton,
-									styles.modalButtonCancel,
-									isLoggingOut && styles.actionDisabled,
-								)}
-							>
-								취소
-							</button>
-							<button
-								type="button"
-								onClick={handleLogout}
-								disabled={isLoggingOut}
-								{...stylex.props(
-									styles.modalButton,
-									styles.modalButtonPrimary,
-									isLoggingOut && styles.actionDisabled,
-								)}
-							>
-								{isLoggingOut && (
-									<Loader2 size={16} {...stylex.props(styles.spinner)} />
-								)}
-								{isLoggingOut ? "로그아웃 중..." : "로그아웃"}
-							</button>
-						</div>
-					</div>
-				</div>
+				<ConfirmModal
+					title="로그아웃"
+					description="정말로 로그아웃하시겠습니까?"
+					confirmText="로그아웃"
+					onConfirm={(confirmed) => {
+						setActiveModal(null);
+						if (confirmed) handleLogout();
+					}}
+					onClose={() => setActiveModal(null)}
+				/>
 			)}
 
 			{activeModal === "delete" && (
-				<div {...stylex.props(styles.modal)}>
-					<div {...stylex.props(styles.modalContent)}>
-						<div {...stylex.props(styles.modalHeader)}>
-							<AlertTriangle size={20} color={colors.statusError} />
-							<h3 {...stylex.props(styles.modalTitle)}>회원 탈퇴</h3>
-						</div>
-						<div {...stylex.props(styles.modalBody)}>
-							<p {...stylex.props(styles.modalText)}>
-								정말로 탈퇴하시겠습니까?
-								<br />
-								<br />
-								<span {...stylex.props(styles.modalTextStrong)}>
-									{WITHDRAW_DELETED_NOTICE}
-								</span>
-								<br />
-								{WITHDRAW_KEPT_NOTICE}
-							</p>
-						</div>
-						<div {...stylex.props(styles.modalActions)}>
-							<button
-								type="button"
-								onClick={() => setActiveModal(null)}
-								disabled={isDeleting}
-								{...stylex.props(
-									styles.modalButton,
-									styles.modalButtonCancel,
-									isDeleting && styles.actionDisabled,
-								)}
-							>
-								취소
-							</button>
-							<button
-								type="button"
-								onClick={handleDeleteAccount}
-								disabled={isDeleting}
-								{...stylex.props(
-									styles.modalButton,
-									styles.modalButtonDanger,
-									isDeleting && styles.actionDisabled,
-								)}
-							>
-								{isDeleting && (
-									<Loader2 size={16} {...stylex.props(styles.spinner)} />
-								)}
-								{isDeleting ? "처리 중..." : "탈퇴하기"}
-							</button>
-						</div>
-					</div>
-				</div>
+				<ConfirmModal
+					title="회원 탈퇴"
+					description={`정말로 탈퇴하시겠습니까?\n\n${WITHDRAW_DELETED_NOTICE}\n${WITHDRAW_KEPT_NOTICE}`}
+					confirmText="탈퇴하기"
+					isDestructive
+					onConfirm={(confirmed) => {
+						setActiveModal(null);
+						if (confirmed) handleDeleteAccount();
+					}}
+					onClose={() => setActiveModal(null)}
+				/>
 			)}
 
 			<Footer />

@@ -20,7 +20,7 @@ const styles = stylex.create({
 		fontSize: "120px",
 		fontWeight: 900,
 		fontStyle: "italic",
-		color: colors.borderPrimary,
+		color: colors.textPlaceholder,
 		margin: 0,
 		lineHeight: 1,
 		letterSpacing: "-4px",

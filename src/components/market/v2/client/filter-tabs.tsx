@@ -1,9 +1,7 @@
 "use client";
 
-import * as stylex from "@stylexjs/stylex";
-import { useEffect, useState } from "react";
-import { spacing } from "@/app/global-tokens.stylex";
 import type { MarketFilterValue } from "../types";
+import ChipGroup from "./chip-group";
 import FilterChip from "./filter-chip";
 
 const filters: { id: MarketFilterValue; name: string }[] = [
@@ -13,46 +11,24 @@ const filters: { id: MarketFilterValue; name: string }[] = [
 	{ id: "sold", name: "판매완료" },
 ];
 
-const styles = stylex.create({
-	container: {
-		display: "flex",
-		gap: spacing.xxs,
-		marginBottom: spacing.sm,
-		overflowX: "auto",
-	},
-});
-
 type FilterTabsProps = {
-	value?: MarketFilterValue;
-	onFilterChange?: (filter: MarketFilterValue) => void;
+	value: MarketFilterValue;
+	onFilterChange: (filter: MarketFilterValue) => void;
 };
 
-export default function FilterTabs({
-	value = "all",
-	onFilterChange,
-}: FilterTabsProps) {
-	const [activeFilter, setActiveFilter] = useState<MarketFilterValue>(value);
-
-	useEffect(() => {
-		setActiveFilter(value);
-	}, [value]);
-
-	const handleClick = (nextValue: MarketFilterValue) => {
-		setActiveFilter(nextValue);
-		onFilterChange?.(nextValue);
-	};
-
+/** 판매 상태(판매중~판매완료)로 거르는 칩 줄 */
+export default function FilterTabs({ value, onFilterChange }: FilterTabsProps) {
 	return (
-		<div {...stylex.props(styles.container)}>
+		<ChipGroup label="판매 상태">
 			{filters.map((filter) => (
 				<FilterChip
 					key={filter.id}
-					active={activeFilter === filter.id}
-					onClick={() => handleClick(filter.id)}
+					active={value === filter.id}
+					onClick={() => onFilterChange(filter.id)}
 				>
 					{filter.name}
 				</FilterChip>
 			))}
-		</div>
+		</ChipGroup>
 	);
 }

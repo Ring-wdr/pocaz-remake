@@ -1,10 +1,8 @@
 import * as stylex from "@stylexjs/stylex";
-import { ArrowLeft } from "lucide-react";
-import Link from "next/link";
 import { ChatListAllContent } from "@/components/chat/sections/chat-list-all-content";
 import { ChatListContent } from "@/components/chat/sections/chat-list-content";
 import { Footer } from "@/components/home";
-import { FixedPageHeader, fixedHeaderStyles } from "@/components/ui";
+import { FixedPageHeader, SubPageHeader } from "@/components/ui";
 import { createMetadata } from "@/lib/metadata";
 import { colors, spacing } from "../../global-tokens.stylex";
 
@@ -39,20 +37,11 @@ export default async function ChatListPage({
 
 	return (
 		<div {...stylex.props(styles.container)}>
-			<FixedPageHeader
-				title={marketId ? "거래 채팅" : "채팅"}
-				leading={
-					firstMarketId ? (
-						<Link
-							aria-label="뒤로 가기"
-							href="/chat/list"
-							{...stylex.props(fixedHeaderStyles.roundButton)}
-						>
-							<ArrowLeft size={20} />
-						</Link>
-					) : undefined
-				}
-			/>
+			{firstMarketId ? (
+				<SubPageHeader title="거래 채팅" backHref="/chat/list" />
+			) : (
+				<FixedPageHeader title="채팅" />
+			)}
 			<div {...stylex.props(styles.content)}>
 				{firstMarketId ? (
 					<ChatListContent marketId={firstMarketId} />

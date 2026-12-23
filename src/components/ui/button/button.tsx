@@ -37,9 +37,9 @@ const styles = stylex.create({
 	// Variants
 	primary: {
 		backgroundColor: colors.accentPrimary,
-		color: "#ffffff",
+		color: colors.textInverse,
 		":hover": {
-			backgroundColor: "#1d4ed8",
+			opacity: 0.9,
 		},
 	},
 	secondary: {
@@ -58,9 +58,9 @@ const styles = stylex.create({
 	},
 	danger: {
 		backgroundColor: colors.statusError,
-		color: "#ffffff",
+		color: colors.textInverse,
 		":hover": {
-			backgroundColor: "#b91c1c",
+			opacity: 0.9,
 		},
 	},
 	outline: {
@@ -75,6 +75,7 @@ const styles = stylex.create({
 	},
 	// Sizes
 	sm: {
+		minHeight: "36px",
 		paddingTop: spacing.xxxs,
 		paddingBottom: spacing.xxxs,
 		paddingLeft: spacing.xs,

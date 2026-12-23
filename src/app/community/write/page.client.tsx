@@ -1,19 +1,12 @@
 "use client";
 
 import * as stylex from "@stylexjs/stylex";
-import {
-	AlertCircle,
-	ArrowLeft,
-	ImagePlus,
-	Loader2,
-	RefreshCw,
-	X,
-} from "lucide-react";
+import { AlertCircle, ImagePlus, Loader2, RefreshCw, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { colors, size } from "@/app/global-tokens.stylex";
-import { Button, Input } from "@/components/ui";
+import { Button, Input, SubPageHeader } from "@/components/ui";
 import { api } from "@/utils/eden";
 
 const categories = [
@@ -48,36 +41,6 @@ const styles = stylex.create({
 		display: "flex",
 		flexDirection: "column",
 		backgroundColor: colors.bgPrimary,
-	},
-	header: {
-		display: "flex",
-		alignItems: "center",
-		justifyContent: "space-between",
-		paddingTop: "16px",
-		paddingBottom: "16px",
-		paddingLeft: "14px",
-		paddingRight: "14px",
-		borderBottomWidth: 1,
-		borderBottomStyle: "solid",
-		borderBottomColor: colors.borderPrimary,
-	},
-	backButton: {
-		display: "flex",
-		alignItems: "center",
-		justifyContent: "center",
-		width: "40px",
-		height: "40px",
-		backgroundColor: "transparent",
-		borderWidth: 0,
-		cursor: "pointer",
-		fontSize: "24px",
-		color: colors.textPrimary,
-	},
-	headerTitle: {
-		fontSize: "18px",
-		fontWeight: 700,
-		color: colors.textPrimary,
-		margin: 0,
 	},
 	content: {
 		flex: 1,
@@ -146,7 +109,6 @@ const styles = stylex.create({
 		borderStyle: "solid",
 		borderColor: colors.borderPrimary,
 		borderRadius: "12px",
-		outline: "none",
 		resize: "vertical",
 		fontFamily: "inherit",
 		transition: "border-color 0.2s ease",
@@ -162,6 +124,7 @@ const styles = stylex.create({
 		paddingBottom: "8px",
 	},
 	imageUploadButton: {
+		position: "relative",
 		display: "flex",
 		flexDirection: "column",
 		alignItems: "center",
@@ -171,7 +134,10 @@ const styles = stylex.create({
 		backgroundColor: colors.bgSecondary,
 		borderWidth: 2,
 		borderStyle: "dashed",
-		borderColor: colors.borderPrimary,
+		borderColor: {
+			default: colors.borderPrimary,
+			":focus-within": colors.accentPrimary,
+		},
 		borderRadius: "12px",
 		cursor: "pointer",
 		flexShrink: 0,
@@ -198,17 +164,18 @@ const styles = stylex.create({
 		objectFit: "cover",
 		borderRadius: "12px",
 	},
+	// 가로로 스크롤되는 영역은 바깥으로 나온 부분을 잘라 내므로 사진 안쪽에 둔다
 	removeImageButton: {
 		position: "absolute",
-		top: "-8px",
-		right: "-8px",
-		width: "24px",
-		height: "24px",
+		top: "4px",
+		right: "4px",
+		width: "32px",
+		height: "32px",
 		display: "flex",
 		alignItems: "center",
 		justifyContent: "center",
-		backgroundColor: colors.bgInverse,
-		color: colors.textInverse,
+		backgroundColor: "rgba(0,0,0,0.6)",
+		color: "#fff",
 		borderWidth: 0,
 		borderRadius: "50%",
 		cursor: "pointer",
@@ -234,14 +201,21 @@ const styles = stylex.create({
 		backgroundColor: "transparent",
 		borderWidth: 0,
 		cursor: "pointer",
-		color: colors.textInverse,
+		color: "#fff",
 	},
 	retryText: {
-		fontSize: "10px",
-		color: colors.textInverse,
+		fontSize: "12px",
+		color: "#fff",
 	},
+	// 보이지만 않게 버튼 위에 덮는다. display: none이면 키보드로 갈 수 없다
 	hiddenInput: {
-		display: "none",
+		position: "absolute",
+		top: 0,
+		left: 0,
+		width: "100%",
+		height: "100%",
+		opacity: 0,
+		cursor: "pointer",
 	},
 	charCount: {
 		fontSize: "12px",
@@ -444,24 +418,14 @@ export default function CommunityWritePage() {
 			}
 
 			toast.success("게시글이 작성되었습니다");
-			router.push(`/community/posts/${data.id}`);
+			// 뒤로 가기로 빈 글쓰기 폼에 돌아오지 않게 폼 자리를 새 글로 바꾼다
+			router.replace(`/community/posts/${data.id}`);
 		});
 	};
 
 	return (
 		<div {...stylex.props(styles.container)}>
-			<header {...stylex.props(styles.header)}>
-				<button
-					aria-label="뒤로 가기"
-					type="button"
-					onClick={() => router.back()}
-					{...stylex.props(styles.backButton)}
-				>
-					<ArrowLeft size={24} />
-				</button>
-				<h1 {...stylex.props(styles.headerTitle)}>글쓰기</h1>
-				<div {...stylex.props(styles.backButton)} aria-hidden="true" />
-			</header>
+			<SubPageHeader title="글쓰기" backHref="/community" />
 
 			<div {...stylex.props(styles.content)}>
 				<fieldset {...stylex.props(styles.fieldset)}>
@@ -474,6 +438,7 @@ export default function CommunityWritePage() {
 							<button
 								key={category.id}
 								type="button"
+								aria-pressed={selectedCategory === category.id}
 								onClick={() => setSelectedCategory(category.id)}
 								{...stylex.props(
 									styles.categoryButton,
@@ -563,12 +528,12 @@ export default function CommunityWritePage() {
 									</div>
 								)}
 								<button
-									aria-label="이미지 삭제"
+									aria-label={`첨부 이미지 ${index + 1} 삭제`}
 									type="button"
 									onClick={() => handleRemoveImage(index)}
 									{...stylex.props(styles.removeImageButton)}
 								>
-									<X size={14} />
+									<X size={16} />
 								</button>
 							</div>
 						))}
@@ -581,6 +546,8 @@ export default function CommunityWritePage() {
 					type="button"
 					onClick={handleSubmit}
 					disabled={isDisabled}
+					aria-label="등록하기"
+					aria-busy={isPending}
 					fullWidth
 				>
 					{isPending ? (

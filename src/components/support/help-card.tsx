@@ -6,6 +6,7 @@ import {
 	fontSize,
 	fontWeight,
 	radius,
+	size,
 	spacing,
 } from "@/app/global-tokens.stylex";
 
@@ -47,8 +48,7 @@ const styles = stylex.create({
 		alignItems: "center",
 		justifyContent: "center",
 		gap: spacing.xxs,
-		paddingTop: spacing.xxs,
-		paddingBottom: spacing.xxs,
+		minHeight: size.touchTarget,
 		paddingLeft: spacing.sm,
 		paddingRight: spacing.sm,
 		fontSize: fontSize.sm,

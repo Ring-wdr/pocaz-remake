@@ -1,12 +1,5 @@
 import * as stylex from "@stylexjs/stylex";
-import {
-	ArrowLeft,
-	Bell,
-	ChevronRight,
-	Moon,
-	Palette,
-	ShieldCheck,
-} from "lucide-react";
+import { Bell, ChevronRight, Moon, Palette, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import {
 	colors,
@@ -16,6 +9,7 @@ import {
 	spacing,
 } from "@/app/global-tokens.stylex";
 import { Footer } from "@/components/home";
+import { SubPageHeader } from "@/components/ui";
 import { createMetadata } from "@/lib/metadata";
 
 export const metadata = createMetadata({
@@ -31,38 +25,6 @@ const styles = stylex.create({
 		display: "flex",
 		flexDirection: "column",
 		backgroundColor: colors.bgPrimary,
-	},
-	header: {
-		display: "flex",
-		alignItems: "center",
-		gap: spacing.xs,
-		paddingTop: spacing.sm,
-		paddingBottom: spacing.sm,
-		paddingLeft: spacing.sm,
-		paddingRight: spacing.sm,
-		borderBottomWidth: 1,
-		borderBottomStyle: "solid",
-		borderBottomColor: colors.borderPrimary,
-	},
-	backButton: {
-		display: "flex",
-		alignItems: "center",
-		justifyContent: "center",
-		width: "36px",
-		height: "36px",
-		color: colors.textSecondary,
-		backgroundColor: "transparent",
-		borderWidth: 0,
-		borderRadius: radius.sm,
-		cursor: "pointer",
-		textDecoration: "none",
-	},
-	headerTitle: {
-		flex: 1,
-		fontSize: fontSize.lg,
-		fontWeight: fontWeight.semibold,
-		color: colors.textSecondary,
-		margin: 0,
 	},
 	content: {
 		flex: 1,
@@ -100,6 +62,8 @@ const styles = stylex.create({
 		borderBottomWidth: 1,
 		borderBottomStyle: "solid",
 		borderBottomColor: colors.borderPrimary,
+		// 목록이 바깥을 잘라 내므로 포커스 테두리를 안쪽에 그린다
+		outlineOffset: "-2px",
 	},
 	itemLast: {
 		borderBottomWidth: 0,
@@ -133,16 +97,7 @@ const styles = stylex.create({
 export default function SettingsPage() {
 	return (
 		<div {...stylex.props(styles.container)}>
-			<header {...stylex.props(styles.header)}>
-				<Link
-					aria-label="마이페이지로 돌아가기"
-					href="/mypage"
-					{...stylex.props(styles.backButton)}
-				>
-					<ArrowLeft size={20} />
-				</Link>
-				<h1 {...stylex.props(styles.headerTitle)}>설정</h1>
-			</header>
+			<SubPageHeader title="설정" backHref="/mypage" />
 
 			<div {...stylex.props(styles.content)}>
 				<div {...stylex.props(styles.section)}>
@@ -156,14 +111,12 @@ export default function SettingsPage() {
 						<div {...stylex.props(styles.item)}>
 							<Moon size={20} {...stylex.props(styles.icon)} />
 							<span {...stylex.props(styles.label)}>다크 모드</span>
-							<span {...stylex.props(styles.value)}>시스템 설정</span>
-							<ChevronRight size={18} {...stylex.props(styles.arrow)} />
+							<span {...stylex.props(styles.value)}>시스템 설정을 따름</span>
 						</div>
 						<div {...stylex.props(styles.item, styles.itemLast)}>
 							<Palette size={20} {...stylex.props(styles.icon)} />
 							<span {...stylex.props(styles.label)}>테마 색상</span>
 							<span {...stylex.props(styles.value)}>기본</span>
-							<ChevronRight size={18} {...stylex.props(styles.arrow)} />
 						</div>
 					</div>
 				</div>

@@ -1,6 +1,7 @@
 "use client";
 
 import * as stylex from "@stylexjs/stylex";
+import { useId } from "react";
 
 import {
 	colors,
@@ -24,8 +25,7 @@ const styles = stylex.create({
 		margin: 0,
 	},
 	select: {
-		paddingTop: spacing.xxxs,
-		paddingBottom: spacing.xxxs,
+		minHeight: "36px",
 		paddingLeft: spacing.xs,
 		paddingRight: spacing.xs,
 		fontSize: fontSize.sm,
@@ -40,23 +40,26 @@ const styles = stylex.create({
 });
 
 type SortSelectProps = {
-	value?: MarketSortValue;
-	onChange?: (value: MarketSortValue) => void;
-	disabled?: boolean;
+	value: MarketSortValue;
+	onChange: (value: MarketSortValue) => void;
 };
 
-export default function SortSelect({
-	value = "latest",
-	onChange,
-	disabled,
-}: SortSelectProps) {
+/**
+ * 정렬 선택. 목록을 새로 받는 동안에도 잠그지 않는다. 잠그면 키보드로 고른 직후 포커스가 사라지고,
+ * 겹친 요청은 목록 쪽에서 마지막 것만 반영한다.
+ */
+export default function SortSelect({ value, onChange }: SortSelectProps) {
+	const id = useId();
+
 	return (
 		<div {...stylex.props(styles.container)}>
-			<span {...stylex.props(styles.label)}>정렬</span>
+			<label htmlFor={id} {...stylex.props(styles.label)}>
+				정렬
+			</label>
 			<select
+				id={id}
 				value={value}
-				onChange={(event) => onChange?.(event.target.value as MarketSortValue)}
-				disabled={disabled}
+				onChange={(event) => onChange(event.target.value as MarketSortValue)}
 				{...stylex.props(styles.select)}
 			>
 				<option value="latest">최신순</option>

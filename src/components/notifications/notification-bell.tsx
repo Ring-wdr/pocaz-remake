@@ -63,7 +63,8 @@ export function NotificationBell() {
 	return (
 		<Link
 			href="/notifications"
-			aria-label="알림"
+			// 링크의 이름이 안쪽 뱃지의 이름을 가리므로 개수를 여기에도 넣는다
+			aria-label={count > 0 ? `알림, 안 읽은 알림 ${count}개` : "알림"}
 			{...stylex.props(styles.link)}
 		>
 			<Bell size={24} aria-hidden="true" />

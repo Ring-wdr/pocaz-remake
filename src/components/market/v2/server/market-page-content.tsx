@@ -34,7 +34,7 @@ export default function MarketPageContent({ filters }: MarketPageContentProps) {
 	return (
 		<div {...stylex.props(styles.container)}>
 			<PageHeader />
-			<main {...stylex.props(styles.content)}>
+			<div {...stylex.props(styles.content)}>
 				<Suspense
 					fallback={
 						<>
@@ -45,7 +45,7 @@ export default function MarketPageContent({ filters }: MarketPageContentProps) {
 				>
 					<MarketListSection {...filters} />
 				</Suspense>
-			</main>
+			</div>
 			<Footer />
 		</div>
 	);

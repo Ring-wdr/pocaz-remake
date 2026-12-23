@@ -155,7 +155,8 @@ export default function MarketEditPageClient({
 			if (!(await saveImages(values))) return;
 
 			toast.success("상품 정보를 수정했어요");
-			router.push(`/market/${marketId}`);
+			// 뒤로 가기로 저장하기 전 폼에 돌아오지 않게 폼 자리를 상세로 바꾼다
+			router.replace(`/market/${marketId}`);
 			router.refresh();
 		} finally {
 			// 상품 정보는 이미 바뀌었으므로, 이후 단계가 실패했어도 채팅방에 보이는 상품 정보 캐시는 새로 받게 한다
@@ -169,6 +170,7 @@ export default function MarketEditPageClient({
 	return (
 		<MarketForm
 			mode="edit"
+			backHref={`/market/${marketId}`}
 			initialValues={initialValues}
 			existingImages={existingImages}
 			groups={groups}

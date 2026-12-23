@@ -30,6 +30,6 @@ export const layoutStyles = stylex.create({
 		minHeight: "509px",
 	},
 	recentPostsMinHeight: {
-		minHeight: "166px",
+		minHeight: "230px",
 	},
 });

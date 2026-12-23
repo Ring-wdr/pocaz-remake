@@ -79,7 +79,7 @@ export const postService = {
 				images: true,
 				_count: {
 					select: {
-						comments: true,
+						comments: { where: { deletedAt: null } },
 						likes: true,
 					},
 				},
@@ -122,7 +122,7 @@ export const postService = {
 				images: true,
 				_count: {
 					select: {
-						comments: true,
+						comments: { where: { deletedAt: null } },
 						likes: true,
 					},
 				},
@@ -157,7 +157,7 @@ export const postService = {
 				images: true,
 				_count: {
 					select: {
-						comments: true,
+						comments: { where: { deletedAt: null } },
 						likes: true,
 					},
 				},
@@ -275,7 +275,7 @@ export const postService = {
 				images: true,
 				_count: {
 					select: {
-						comments: true,
+						comments: { where: { deletedAt: null } },
 						likes: true,
 					},
 				},

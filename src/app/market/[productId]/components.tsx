@@ -1,6 +1,4 @@
 import * as stylex from "@stylexjs/stylex";
-import { ArrowLeft } from "lucide-react";
-import Link from "next/link";
 import {
 	colors,
 	fontSize,
@@ -8,6 +6,7 @@ import {
 	radius,
 	spacing,
 } from "@/app/global-tokens.stylex";
+import { SubPageHeader } from "@/components/ui";
 import { MarketActions } from "./market-actions";
 
 const skeletonPulse = stylex.keyframes({
@@ -23,38 +22,6 @@ export const styles = stylex.create({
 		flexDirection: "column",
 		backgroundColor: colors.bgPrimary,
 	},
-	header: {
-		display: "flex",
-		alignItems: "center",
-		gap: spacing.xs,
-		paddingTop: spacing.sm,
-		paddingBottom: spacing.sm,
-		paddingLeft: spacing.sm,
-		paddingRight: spacing.sm,
-		borderBottomWidth: 1,
-		borderBottomStyle: "solid",
-		borderBottomColor: colors.borderPrimary,
-	},
-	backButton: {
-		display: "flex",
-		alignItems: "center",
-		justifyContent: "center",
-		width: "36px",
-		height: "36px",
-		color: colors.textSecondary,
-		backgroundColor: "transparent",
-		borderWidth: 0,
-		borderRadius: radius.sm,
-		cursor: "pointer",
-		textDecoration: "none",
-	},
-	headerTitle: {
-		flex: 1,
-		fontSize: fontSize.lg,
-		fontWeight: fontWeight.semibold,
-		color: colors.textSecondary,
-		margin: 0,
-	},
 	content: {
 		flex: 1,
 	},
@@ -68,44 +35,6 @@ export const styles = stylex.create({
 		width: "100%",
 		height: "100%",
 		objectFit: "cover",
-	},
-	imageNav: {
-		position: "absolute",
-		top: "50%",
-		transform: "translateY(-50%)",
-		display: "flex",
-		alignItems: "center",
-		justifyContent: "center",
-		width: "32px",
-		height: "32px",
-		backgroundColor: "rgba(0,0,0,0.3)",
-		borderWidth: 0,
-		borderRadius: "16px",
-		color: colors.textInverse,
-		cursor: "pointer",
-	},
-	imageNavLeft: {
-		left: spacing.xs,
-	},
-	imageNavRight: {
-		right: spacing.xs,
-	},
-	imageIndicator: {
-		position: "absolute",
-		bottom: spacing.xs,
-		left: "50%",
-		transform: "translateX(-50%)",
-		display: "flex",
-		gap: spacing.xxxs,
-	},
-	indicatorDot: {
-		width: "6px",
-		height: "6px",
-		borderRadius: "3px",
-		backgroundColor: "rgba(255,255,255,0.5)",
-	},
-	indicatorDotActive: {
-		backgroundColor: colors.textInverse,
 	},
 	statusBadge: {
 		position: "absolute",
@@ -354,16 +283,10 @@ interface HeaderProps {
 
 export function Header({ marketId, isOwner }: HeaderProps) {
 	return (
-		<header {...stylex.props(styles.header)}>
-			<Link
-				aria-label="마켓으로 돌아가기"
-				href="/market"
-				{...stylex.props(styles.backButton)}
-			>
-				<ArrowLeft size={20} />
-			</Link>
-			<h1 {...stylex.props(styles.headerTitle)}>상품 상세</h1>
-			<MarketActions marketId={marketId} isOwner={isOwner} />
-		</header>
+		<SubPageHeader
+			title="상품 상세"
+			backHref="/market"
+			trailing={<MarketActions marketId={marketId} isOwner={isOwner} />}
+		/>
 	);
 }

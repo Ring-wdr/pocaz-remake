@@ -1,26 +1,20 @@
 "use client";
 
 import * as stylex from "@stylexjs/stylex";
-import {
-	ArrowLeft,
-	CheckCircle2,
-	Copy,
-	Paperclip,
-	Phone,
-	Send,
-} from "lucide-react";
+import { CheckCircle2, ChevronDown, Copy, Paperclip, Send } from "lucide-react";
 import Link from "next/link";
-import { useReducer, useRef, useState, useTransition } from "react";
+import { useId, useReducer, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import {
 	colors,
 	fontSize,
 	fontWeight,
 	radius,
+	size,
 	spacing,
 } from "@/app/global-tokens.stylex";
 import { Footer } from "@/components/home";
-import { Button, Input } from "@/components/ui";
+import { Button, Input, SubPageHeader } from "@/components/ui";
 import { normalizeEdenError } from "@/lib/elysia/client/error";
 import { formatFullDateTime } from "@/utils/date";
 import { api } from "@/utils/eden";
@@ -131,38 +125,6 @@ const styles = stylex.create({
 		flexDirection: "column",
 		backgroundColor: colors.bgPrimary,
 	},
-	header: {
-		display: "flex",
-		alignItems: "center",
-		gap: spacing.xs,
-		paddingTop: spacing.sm,
-		paddingBottom: spacing.sm,
-		paddingLeft: spacing.sm,
-		paddingRight: spacing.sm,
-		borderBottomWidth: 1,
-		borderBottomStyle: "solid",
-		borderBottomColor: colors.borderPrimary,
-	},
-	backButton: {
-		display: "flex",
-		alignItems: "center",
-		justifyContent: "center",
-		width: "36px",
-		height: "36px",
-		color: colors.textSecondary,
-		backgroundColor: "transparent",
-		borderWidth: 0,
-		borderRadius: radius.sm,
-		cursor: "pointer",
-		textDecoration: "none",
-	},
-	headerTitle: {
-		flex: 1,
-		fontSize: fontSize.lg,
-		fontWeight: fontWeight.semibold,
-		color: colors.textSecondary,
-		margin: 0,
-	},
 	content: {
 		flex: 1,
 		paddingTop: spacing.md,
@@ -193,10 +155,12 @@ const styles = stylex.create({
 		color: colors.textMuted,
 	},
 	select: {
+		width: "100%",
 		paddingTop: spacing.xs,
 		paddingBottom: spacing.xs,
 		paddingLeft: spacing.sm,
-		paddingRight: spacing.sm,
+		// 화살표 자리를 비워 둔다
+		paddingRight: "40px",
 		fontSize: fontSize.md,
 		color: colors.textSecondary,
 		backgroundColor: colors.bgSecondary,
@@ -205,9 +169,17 @@ const styles = stylex.create({
 		borderColor: colors.borderPrimary,
 		borderRadius: radius.md,
 		appearance: "none",
-		backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E")`,
-		backgroundRepeat: "no-repeat",
-		backgroundPosition: "right 12px center",
+	},
+	selectWrap: {
+		position: "relative",
+	},
+	selectIcon: {
+		position: "absolute",
+		top: "50%",
+		right: spacing.xs,
+		transform: "translateY(-50%)",
+		color: colors.textMuted,
+		pointerEvents: "none",
 	},
 	textarea: {
 		paddingTop: spacing.xs,
@@ -221,7 +193,6 @@ const styles = stylex.create({
 		borderStyle: "solid",
 		borderColor: colors.borderPrimary,
 		borderRadius: radius.md,
-		outline: "none",
 		resize: "vertical",
 		minHeight: "150px",
 		fontFamily: "inherit",
@@ -250,26 +221,45 @@ const styles = stylex.create({
 	},
 	attachmentActions: {
 		display: "flex",
+		alignItems: "center",
 		gap: spacing.xs,
 		flexWrap: "wrap",
 	},
 	attachmentButton: {
+		position: "relative",
+		overflow: "hidden",
 		display: "inline-flex",
 		alignItems: "center",
 		justifyContent: "center",
 		gap: spacing.xxs,
-		paddingTop: spacing.xxs,
-		paddingBottom: spacing.xxs,
+		minHeight: size.touchTarget,
 		paddingLeft: spacing.sm,
 		paddingRight: spacing.sm,
 		borderWidth: 1,
 		borderStyle: "solid",
-		borderColor: colors.borderPrimary,
+		borderColor: {
+			default: colors.borderPrimary,
+			":focus-within": colors.accentPrimary,
+		},
 		borderRadius: radius.sm,
 		backgroundColor: colors.bgPrimary,
 		color: colors.textSecondary,
 		cursor: "pointer",
 		fontSize: fontSize.sm,
+	},
+	attachmentButtonDisabled: {
+		opacity: 0.5,
+		cursor: "not-allowed",
+	},
+	// 보이지 않게 버튼 위에 덮어, 키보드로도 파일 선택에 닿게 한다
+	attachmentInput: {
+		position: "absolute",
+		top: 0,
+		left: 0,
+		width: "100%",
+		height: "100%",
+		opacity: 0,
+		cursor: "inherit",
 	},
 	attachmentList: {
 		display: "flex",
@@ -288,6 +278,7 @@ const styles = stylex.create({
 		borderColor: colors.borderPrimary,
 	},
 	attachmentPreview: {
+		flexShrink: 0,
 		width: 44,
 		height: 44,
 		objectFit: "cover",
@@ -296,11 +287,13 @@ const styles = stylex.create({
 	},
 	attachmentMeta: {
 		flex: 1,
+		minWidth: 0,
 		display: "flex",
 		flexDirection: "column",
 		gap: 2,
 	},
 	attachmentName: {
+		overflowWrap: "anywhere",
 		fontSize: fontSize.sm,
 		color: colors.textSecondary,
 		margin: 0,
@@ -311,6 +304,9 @@ const styles = stylex.create({
 		margin: 0,
 	},
 	removeButton: {
+		flexShrink: 0,
+		minWidth: size.touchTarget,
+		minHeight: size.touchTarget,
 		borderWidth: 0,
 		borderStyle: "solid",
 		backgroundColor: "transparent",
@@ -329,18 +325,22 @@ const styles = stylex.create({
 		flexDirection: "column",
 		gap: spacing.xxs,
 	},
-	noticeTitle: {
-		fontSize: fontSize.sm,
-		fontWeight: fontWeight.semibold,
-		color: colors.textSecondary,
-		margin: 0,
-	},
 	noticeContent: {
 		fontSize: fontSize.sm,
 		color: colors.textMuted,
 		lineHeight: 1.6,
 		margin: 0,
-		whiteSpace: "pre-line",
+	},
+	noticeList: {
+		listStyleType: "disc",
+		paddingLeft: "1.5em",
+	},
+	missingHint: {
+		margin: 0,
+		marginBottom: `calc(${spacing.xs} * -1)`,
+		fontSize: fontSize.sm,
+		color: colors.textMuted,
+		textAlign: "center",
 	},
 	helperLinks: {
 		display: "flex",
@@ -352,8 +352,9 @@ const styles = stylex.create({
 		fontSize: fontSize.sm,
 		color: colors.textSecondary,
 		textDecoration: "none",
-		paddingTop: spacing.xxs,
-		paddingBottom: spacing.xxs,
+		display: "inline-flex",
+		alignItems: "center",
+		minHeight: size.touchTarget,
 		paddingLeft: spacing.sm,
 		paddingRight: spacing.sm,
 		borderRadius: radius.sm,
@@ -409,6 +410,7 @@ const styles = stylex.create({
 		wordBreak: "break-all",
 	},
 	statusBadge: {
+		alignSelf: "flex-start",
 		display: "inline-flex",
 		alignItems: "center",
 		gap: 6,
@@ -425,8 +427,7 @@ const styles = stylex.create({
 		display: "inline-flex",
 		alignItems: "center",
 		gap: 6,
-		paddingTop: 4,
-		paddingBottom: 4,
+		minHeight: "36px",
 		paddingLeft: spacing.xs,
 		paddingRight: spacing.xs,
 		borderRadius: radius.sm,
@@ -470,7 +471,19 @@ export default function InquiryPageClient({
 	const [isSubmitting, startSubmit] = useTransition();
 	const fileInputRef = useRef<HTMLInputElement | null>(null);
 
+	const missingHintId = useId();
+
 	const { category, title, content, contactEmail, contactPhone } = formState;
+
+	// 문의하기 버튼이 왜 잠겨 있는지 알 수 있게, 아직 채우지 않은 항목을 화면 순서대로 알려 준다
+	const missingFields = [
+		!category && "문의 유형",
+		!title.trim() && "제목",
+		content.trim().length < 10 && "문의 내용(10자 이상)",
+		!isEmailValid && "회신 받을 이메일",
+	].filter((field) => field !== false);
+	const isAttachmentLocked =
+		isSubmitting || attachments.length >= MAX_ATTACHMENTS;
 
 	const handleFilesChange = (event: React.ChangeEvent<HTMLInputElement>) => {
 		const files = Array.from(event.target.files ?? []);
@@ -603,16 +616,7 @@ export default function InquiryPageClient({
 
 	return (
 		<div {...stylex.props(styles.container)}>
-			<header {...stylex.props(styles.header)}>
-				<Link
-					aria-label="마이페이지로 돌아가기"
-					href="/mypage"
-					{...stylex.props(styles.backButton)}
-				>
-					<ArrowLeft size={20} />
-				</Link>
-				<h1 {...stylex.props(styles.headerTitle)}>1:1 문의</h1>
-			</header>
+			<SubPageHeader title="1:1 문의" backHref="/mypage" />
 
 			<div {...stylex.props(styles.content)}>
 				<form onSubmit={handleSubmit} {...stylex.props(styles.form)}>
@@ -620,25 +624,32 @@ export default function InquiryPageClient({
 						<label htmlFor="category" {...stylex.props(styles.label)}>
 							문의 유형
 						</label>
-						<select
-							id="category"
-							value={category}
-							onChange={(e) =>
-								dispatch({
-									type: "setField",
-									field: "category",
-									value: e.target.value,
-								})
-							}
-							disabled={isSubmitting}
-							{...stylex.props(styles.select)}
-						>
-							{categories.map((cat) => (
-								<option key={cat.value} value={cat.value}>
-									{cat.label}
-								</option>
-							))}
-						</select>
+						<div {...stylex.props(styles.selectWrap)}>
+							<select
+								id="category"
+								value={category}
+								onChange={(e) =>
+									dispatch({
+										type: "setField",
+										field: "category",
+										value: e.target.value,
+									})
+								}
+								disabled={isSubmitting}
+								{...stylex.props(styles.select)}
+							>
+								{categories.map((cat) => (
+									<option key={cat.value} value={cat.value}>
+										{cat.label}
+									</option>
+								))}
+							</select>
+							<ChevronDown
+								size={16}
+								aria-hidden="true"
+								{...stylex.props(styles.selectIcon)}
+							/>
+						</div>
 					</div>
 
 					<Input
@@ -694,7 +705,7 @@ export default function InquiryPageClient({
 						placeholder="답변을 받을 이메일을 입력해 주세요"
 						disabled={isSubmitting}
 						error={
-							!!contactEmail && !isEmailValid
+							contactEmail && !isEmailValid
 								? "유효한 이메일을 입력해 주세요"
 								: undefined
 						}
@@ -721,24 +732,23 @@ export default function InquiryPageClient({
 						<div {...stylex.props(styles.attachmentHeader)}>
 							<div {...stylex.props(styles.attachmentActions)}>
 								<label
-									htmlFor="attachments"
-									{...stylex.props(styles.attachmentButton)}
+									{...stylex.props(
+										styles.attachmentButton,
+										isAttachmentLocked && styles.attachmentButtonDisabled,
+									)}
 								>
-									<Paperclip size={16} />
+									<Paperclip size={16} aria-hidden="true" />
 									첨부 추가
+									<input
+										ref={fileInputRef}
+										type="file"
+										accept="image/*"
+										multiple
+										onChange={handleFilesChange}
+										disabled={isAttachmentLocked}
+										{...stylex.props(styles.attachmentInput)}
+									/>
 								</label>
-								<input
-									id="attachments"
-									ref={fileInputRef}
-									type="file"
-									accept="image/*"
-									multiple
-									onChange={handleFilesChange}
-									disabled={
-										isSubmitting || attachments.length >= MAX_ATTACHMENTS
-									}
-									hidden
-								/>
 								<span {...stylex.props(styles.sublabel)}>
 									이미지 최대 {MAX_ATTACHMENTS}개, 파일당 {MAX_FILE_SIZE_MB}MB
 								</span>
@@ -754,7 +764,7 @@ export default function InquiryPageClient({
 									>
 										<img
 											src={item.preview}
-											alt="첨부 미리보기"
+											alt=""
 											{...stylex.props(styles.attachmentPreview)}
 										/>
 										<div {...stylex.props(styles.attachmentMeta)}>
@@ -769,7 +779,7 @@ export default function InquiryPageClient({
 											type="button"
 											onClick={() => removeAttachment(index)}
 											{...stylex.props(styles.removeButton)}
-											aria-label="첨부 삭제"
+											aria-label={`${item.file.name} 삭제`}
 										>
 											삭제
 										</button>
@@ -783,8 +793,18 @@ export default function InquiryPageClient({
 						)}
 					</div>
 
-					<Button type="submit" disabled={!isValid || isSubmitting} fullWidth>
-						<Send size={18} />
+					{!isValid && (
+						<p id={missingHintId} {...stylex.props(styles.missingHint)}>
+							남은 필수 항목: {missingFields.join(", ")}
+						</p>
+					)}
+					<Button
+						type="submit"
+						disabled={!isValid || isSubmitting}
+						aria-describedby={isValid ? undefined : missingHintId}
+						fullWidth
+					>
+						<Send size={18} aria-hidden="true" />
 						{isSubmitting ? "문의 접수 중..." : "문의하기"}
 					</Button>
 				</form>
@@ -792,7 +812,11 @@ export default function InquiryPageClient({
 				{lastSubmission && (
 					<section aria-live="polite" {...stylex.props(styles.resultCard)}>
 						<div {...stylex.props(styles.resultHeader)}>
-							<CheckCircle2 size={18} color={colors.statusSuccess} />
+							<CheckCircle2
+								size={18}
+								aria-hidden="true"
+								color={colors.statusSuccess}
+							/>
 							<h2 {...stylex.props(styles.resultTitle)}>접수 완료</h2>
 						</div>
 						<div {...stylex.props(styles.resultList)}>
@@ -807,7 +831,7 @@ export default function InquiryPageClient({
 										onClick={() => handleCopy(lastSubmission.id)}
 										{...stylex.props(styles.copyButton)}
 									>
-										<Copy size={14} />
+										<Copy size={14} aria-hidden="true" />
 										복사
 									</button>
 								</div>
@@ -815,7 +839,6 @@ export default function InquiryPageClient({
 							<div {...stylex.props(styles.resultItem)}>
 								<p {...stylex.props(styles.resultLabel)}>처리 상태</p>
 								<span {...stylex.props(styles.statusBadge)}>
-									<Phone size={14} />
 									{lastSubmission.status === "pending" ? "접수됨" : "처리 완료"}
 								</span>
 							</div>
@@ -837,11 +860,11 @@ export default function InquiryPageClient({
 
 				<div {...stylex.props(styles.notice)}>
 					<h2 {...stylex.props(styles.sectionTitle)}>문의 안내</h2>
-					<p {...stylex.props(styles.noticeContent)}>
-						- 문의는 평일 기준 1-2일 내 답변됩니다.
-						{"\n"}- 주말 및 공휴일에는 답변이 지연될 수 있습니다.
-						{"\n"}- 긴급한 문의는 이메일(akswnd55@gmail.com)로 연락해 주세요.
-					</p>
+					<ul {...stylex.props(styles.noticeContent, styles.noticeList)}>
+						<li>문의는 평일 기준 1-2일 내 답변됩니다.</li>
+						<li>주말 및 공휴일에는 답변이 지연될 수 있습니다.</li>
+						<li>긴급한 문의는 이메일(akswnd55@gmail.com)로 연락해 주세요.</li>
+					</ul>
 					<div {...stylex.props(styles.helperLinks)}>
 						<Link href="/support/faq" {...stylex.props(styles.helperLink)}>
 							자주 묻는 질문 보기

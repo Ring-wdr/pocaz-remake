@@ -185,7 +185,7 @@ describe("알림 설정 페이지", () => {
 	test("설정 화면에서 돌아가는 링크는 /mypage/settings다", async () => {
 		const view = renderPage();
 
-		const back = view.getByRole("link", { name: "설정으로 돌아가기" });
+		const back = view.getByRole("link", { name: "뒤로 가기" });
 		expect(back.getAttribute("href")).toBe("/mypage/settings");
 		expect(
 			view.queryByRole("heading", { level: 1, name: "알림 설정" }),

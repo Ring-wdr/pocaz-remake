@@ -36,7 +36,7 @@ const createMarket = mock(
 	async (_body: Record<string, unknown>): Promise<unknown> =>
 		edenResult(201, { id: "market-1" }),
 );
-const push = mock((_href: string) => {});
+const replace = mock((_href: string) => {});
 const toast = { success: mock(), error: mock() };
 
 mock.module("@/utils/eden", () => ({
@@ -52,7 +52,7 @@ registerDom();
 const actualNavigation = await import("next/navigation");
 mock.module("next/navigation", () => ({
 	...actualNavigation,
-	useRouter: () => ({ push, back: () => {} }),
+	useRouter: () => ({ replace, back: () => {} }),
 }));
 
 const { cleanup, fireEvent, render, waitFor } = await import(
@@ -117,7 +117,7 @@ describe("상품 등록 저장", () => {
 	afterEach(cleanup);
 
 	beforeEach(() => {
-		for (const fn of [push, toast.success, toast.error]) {
+		for (const fn of [replace, toast.success, toast.error]) {
 			fn.mockClear();
 		}
 		uploadFiles.mockClear();
@@ -150,8 +150,8 @@ describe("상품 등록 저장", () => {
 			],
 		});
 		expect(toast.error).not.toHaveBeenCalled();
-		expect(push).toHaveBeenCalledTimes(1);
-		expect(push).toHaveBeenCalledWith("/market");
+		expect(replace).toHaveBeenCalledTimes(1);
+		expect(replace).toHaveBeenCalledWith("/market");
 		const body = createMarket.mock.calls[0][0];
 		expect(body.groupId).toBeUndefined();
 		expect(body.artistId).toBeUndefined();
@@ -240,7 +240,7 @@ describe("상품 등록 저장", () => {
 			await waitFor(() => expect(submit().disabled).toBe(false));
 			expect(createMarket).not.toHaveBeenCalled();
 			expect(toast.success).not.toHaveBeenCalled();
-			expect(push).not.toHaveBeenCalled();
+			expect(replace).not.toHaveBeenCalled();
 			logged.mockRestore();
 		},
 	);
@@ -267,11 +267,11 @@ describe("상품 등록 저장", () => {
 			);
 			await waitFor(() => expect(submit().disabled).toBe(false));
 			expect(toast.success).not.toHaveBeenCalled();
-			expect(push).not.toHaveBeenCalled();
+			expect(replace).not.toHaveBeenCalled();
 
 			// 입력한 내용이 그대로라서 다시 누르면 등록된다
 			fireEvent.click(submit());
-			await waitFor(() => expect(push).toHaveBeenCalledWith("/market"));
+			await waitFor(() => expect(replace).toHaveBeenCalledWith("/market"));
 			expect(createMarket).toHaveBeenCalledTimes(2);
 			logged.mockRestore();
 		},
@@ -295,6 +295,6 @@ describe("상품 등록 저장", () => {
 		expect(createMarket).toHaveBeenCalledTimes(1);
 
 		finish(edenResult(201, { id: "market-1" }));
-		await waitFor(() => expect(push).toHaveBeenCalledWith("/market"));
+		await waitFor(() => expect(replace).toHaveBeenCalledWith("/market"));
 	});
 });

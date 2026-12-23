@@ -17,6 +17,7 @@ import {
 	fontSize,
 	fontWeight,
 	radius,
+	size,
 	spacing,
 } from "@/app/global-tokens.stylex";
 import { api } from "@/utils/eden";
@@ -25,7 +26,11 @@ import type { MarketLikeState } from "./toggle-market-like";
 import { toggleMarketLike } from "./toggle-market-like";
 
 const styles = stylex.create({
+	// 설명이 길어도 찜·채팅 버튼을 바로 누를 수 있게 하단 메뉴 위에 붙여 둔다
 	actionBar: {
+		position: "sticky",
+		bottom: size.bottomMenuHeight,
+		zIndex: 10,
 		display: "flex",
 		alignItems: "center",
 		gap: spacing.xs,
@@ -70,8 +75,7 @@ const styles = stylex.create({
 		alignItems: "center",
 		justifyContent: "center",
 		gap: spacing.xxs,
-		paddingTop: spacing.xs,
-		paddingBottom: spacing.xs,
+		minHeight: "44px",
 		fontSize: fontSize.md,
 		fontWeight: fontWeight.semibold,
 		color: colors.textInverse,
@@ -89,13 +93,10 @@ const styles = stylex.create({
 		color: colors.statusErrorLight,
 		borderColor: colors.statusErrorLight,
 	},
-	likeError: {
-		width: "100%",
-		marginTop: spacing.xxxs,
-		fontSize: fontSize.sm,
-		color: colors.statusError,
-	},
 });
+
+const CHAT_FAILED_MESSAGE =
+	"채팅방을 열지 못했어요. 잠시 후 다시 시도해 주세요.";
 
 const LIKE_THROTTLE_MS = 600;
 const SYNC_DEBOUNCE_MS = LIKE_THROTTLE_MS;
@@ -200,6 +201,8 @@ export function ActionBar({
 
 			toast.error("공유를 지원하지 않는 환경입니다.");
 		} catch (err) {
+			// 공유 창을 그냥 닫은 것은 실패가 아니다
+			if (err instanceof DOMException && err.name === "AbortError") return;
 			console.error("Share failed", err);
 			toast.error("공유에 실패했습니다.");
 		}
@@ -224,12 +227,14 @@ export function ActionBar({
 
 			if (error || !data) {
 				console.error("Failed to create/get chat room:", error);
+				toast.error(CHAT_FAILED_MESSAGE);
 				return;
 			}
 
 			router.push(`/chat/${data.id}`);
 		} catch (err) {
 			console.error("Chat error:", err);
+			toast.error(CHAT_FAILED_MESSAGE);
 		} finally {
 			setIsLoading(false);
 		}
@@ -277,7 +282,7 @@ export function ActionBar({
 				)}
 			>
 				<MessageCircle size={18} />
-				{isLoading ? "로딩..." : isOwner ? "채팅 목록" : "채팅하기"}
+				{isLoading ? "여는 중..." : isOwner ? "채팅 목록" : "채팅하기"}
 			</button>
 		</div>
 	);

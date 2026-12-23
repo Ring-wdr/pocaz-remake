@@ -139,7 +139,8 @@ export default async function MarketDetailPage({
 						{data.user.profileImage ? (
 							<img
 								src={data.user.profileImage}
-								alt={data.user.nickname}
+								// 닉네임이 바로 옆에 있어 비워 둔다
+								alt=""
 								{...stylex.props(styles.sellerAvatar)}
 							/>
 						) : (
