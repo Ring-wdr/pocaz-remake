@@ -61,6 +61,25 @@ describe.skipIf(!hasTestDb)("GET /chat/rooms/market/:marketId", () => {
 		]);
 	});
 
+	test("먼저 들어온 구매자의 목록에도 상대(판매자)가 첫 번째 멤버로 온다", async () => {
+		const { seller, buyer1, market, room1 } = await setup();
+
+		for (const path of ["/chat/rooms", `/chat/rooms/market/${market.id}`]) {
+			const mine = await callApi("GET", path, { user: buyer1.auth });
+			expect(
+				(mine.body.rooms as { members: { id: string }[] }[])[0].members.map(
+					(member) => member.id,
+				),
+			).toEqual([seller.user.id, buyer1.user.id]);
+
+			const theirs = await callApi("GET", path, { user: seller.auth });
+			const sameRoom = (
+				theirs.body.rooms as { id: string; members: { id: string }[] }[]
+			).find((room) => room.id === room1.id);
+			expect(sameRoom?.members[0].id).toBe(buyer1.user.id);
+		}
+	});
+
 	test("관계없는 사용자는 다른 사람의 대화를 볼 수 없다", async () => {
 		const { stranger, market } = await setup();
 

@@ -109,6 +109,21 @@ const SuccessMessageSchema = t.Object({
 });
 
 /**
+ * 목록은 첫 번째 멤버의 이름과 사진으로 방을 보여 주므로, 나를 맨 뒤로 보내 상대가 먼저 오게 한다.
+ * DB는 방에 들어온 순서로 주기 때문에, 그대로 쓰면 먼저 말을 건 구매자의 목록에는 자기 이름이 나온다.
+ */
+function othersFirst<T extends { id: string }>(
+	members: { user: T }[],
+	currentUserId: string,
+): T[] {
+	const users = members.map((member) => member.user);
+	return [
+		...users.filter((user) => user.id !== currentUserId),
+		...users.filter((user) => user.id === currentUserId),
+	];
+}
+
+/**
  * Chat Routes (모두 인증 필수)
  */
 export const chatRoutes = new Elysia({ prefix: "/chat" })
@@ -164,7 +179,7 @@ export const chatRoutes = new Elysia({ prefix: "/chat" })
 					id: room.id,
 					name: room.name,
 					createdAt: room.createdAt.toISOString(),
-					members: room.members.map((m) => m.user),
+					members: othersFirst(room.members, user.id),
 					lastMessage: room.messages[0]
 						? {
 								content: room.messages[0].content,
@@ -906,7 +921,7 @@ export const chatRoutes = new Elysia({ prefix: "/chat" })
 					id: room.id,
 					name: room.name,
 					createdAt: room.createdAt.toISOString(),
-					members: room.members.map((m) => m.user),
+					members: othersFirst(room.members, user.id),
 					lastMessage: room.messages[0]
 						? {
 								content: room.messages[0].content,
