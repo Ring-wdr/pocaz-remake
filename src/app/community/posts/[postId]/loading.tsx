@@ -1,13 +1,7 @@
 import * as stylex from "@stylexjs/stylex";
 
-import {
-	colors,
-	fontSize,
-	fontWeight,
-	radius,
-	size,
-	spacing,
-} from "@/app/global-tokens.stylex";
+import { colors, radius, size, spacing } from "@/app/global-tokens.stylex";
+import { SubPageHeader } from "@/components/ui";
 
 const styles = stylex.create({
 	container: {
@@ -15,29 +9,6 @@ const styles = stylex.create({
 		display: "flex",
 		flexDirection: "column",
 		backgroundColor: colors.bgPrimary,
-		minHeight: "100vh",
-	},
-	header: {
-		display: "flex",
-		alignItems: "center",
-		justifyContent: "space-between",
-		paddingTop: spacing.sm,
-		paddingBottom: spacing.sm,
-		paddingLeft: spacing.sm,
-		paddingRight: spacing.sm,
-		borderBottomWidth: 1,
-		borderBottomStyle: "solid",
-		borderBottomColor: colors.borderPrimary,
-	},
-	placeholder: {
-		width: size.touchTarget,
-		height: size.touchTarget,
-	},
-	headerTitle: {
-		fontSize: fontSize.lg,
-		fontWeight: fontWeight.bold,
-		color: colors.textPrimary,
-		margin: 0,
 	},
 	content: {
 		flex: 1,
@@ -97,11 +68,7 @@ const styles = stylex.create({
 export default function PostDetailLoading() {
 	return (
 		<div {...stylex.props(styles.container)}>
-			<header {...stylex.props(styles.header)}>
-				<div {...stylex.props(styles.placeholder)} />
-				<h1 {...stylex.props(styles.headerTitle)}>게시글</h1>
-				<div {...stylex.props(styles.placeholder)} />
-			</header>
+			<SubPageHeader title="게시글" backHref="/community" />
 
 			<div {...stylex.props(styles.content)}>
 				<div {...stylex.props(styles.skeletonAuthor)}>

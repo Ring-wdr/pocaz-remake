@@ -120,7 +120,7 @@ export function ActivitySection({ activities }: ActivitySectionProps) {
 	return (
 		<section {...stylex.props(mypageStyles.section)}>
 			<div {...stylex.props(mypageStyles.sectionHeader)}>
-				<h3 {...stylex.props(mypageStyles.sectionTitle)}>최근 활동</h3>
+				<h2 {...stylex.props(mypageStyles.sectionTitle)}>최근 활동</h2>
 				<Link href="/mypage/activity" {...stylex.props(mypageStyles.moreLink)}>
 					전체보기
 				</Link>
@@ -138,10 +138,10 @@ export function ActivitySection({ activities }: ActivitySectionProps) {
 						const content = (
 							<>
 								<div {...stylex.props(styles.content)}>
-									<h4 {...stylex.props(styles.itemTitle)}>
+									<h3 {...stylex.props(styles.itemTitle)}>
 										{activity.text}
 										{activity.target ? ` · ${activity.target}` : ""}
-									</h4>
+									</h3>
 									<p {...stylex.props(styles.meta)}>
 										{formatDateTime(activity.time)}
 									</p>

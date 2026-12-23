@@ -36,12 +36,14 @@ const styles = stylex.create({
 		paddingLeft: SLIDE_GAP,
 	},
 	slideButton: {
-		cursor: "pointer",
+		display: "block",
 		width: "100%",
-		backgroundColor: "transparent",
-		borderWidth: 0,
-		padding: 0,
+		color: colors.textPrimary,
 		textAlign: "left",
+		textDecoration: "none",
+		borderRadius: radius.md,
+		// 슬라이더가 바깥을 잘라 내므로 포커스 테두리를 안쪽에 그린다
+		outlineOffset: "-2px",
 	},
 	pocaThumb: {
 		position: "relative",
@@ -85,16 +87,17 @@ const styles = stylex.create({
 		overflow: "hidden",
 	},
 	pocaDesc: {
-		marginBottom: spacing.xxxs,
-		color: colors.textMuted,
 		margin: 0,
+		color: colors.textMuted,
+		whiteSpace: "nowrap",
+		textOverflow: "ellipsis",
+		overflow: "hidden",
 	},
 	pocaPrice: {
 		fontWeight: fontWeight.medium,
 		fontSize: fontSize.base,
 		margin: 0,
 	},
-	won: {},
 });
 
 interface MainPocaItemProps {
@@ -120,7 +123,7 @@ export default function MainPocaItem({ items }: MainPocaItemProps) {
 										<img
 											src={thumbnail}
 											{...stylex.props(styles.pocaImage)}
-											alt={market.title}
+											alt=""
 										/>
 									) : (
 										<div {...stylex.props(styles.placeholderImage)}>
@@ -135,14 +138,13 @@ export default function MainPocaItem({ items }: MainPocaItemProps) {
 									<p {...stylex.props(styles.pocaTitle)}>{market.title}</p>
 									{market.description && (
 										<p {...stylex.props(styles.pocaDesc)}>
-											{market.description.length > 20
-												? `${market.description.slice(0, 20)}...`
-												: market.description}
+											{market.description}
 										</p>
 									)}
 									<p {...stylex.props(styles.pocaPrice)}>
-										<span>{market.price?.toLocaleString() ?? "-"}</span>
-										<span {...stylex.props(styles.won)}>원</span>
+										{market.price
+											? `${market.price.toLocaleString()}원`
+											: "가격협의"}
 									</p>
 								</div>
 							</Link>

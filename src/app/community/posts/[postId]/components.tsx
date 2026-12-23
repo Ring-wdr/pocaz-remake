@@ -29,6 +29,8 @@ const styles = stylex.create({
 		display: "flex",
 		alignItems: "center",
 		gap: "4px",
+		minWidth: size.touchTarget,
+		minHeight: size.touchTarget,
 		fontSize: fontSize.md,
 		color: colors.textMuted,
 		backgroundColor: "transparent",
@@ -97,10 +99,6 @@ const styles = stylex.create({
 	},
 	dropdownItemDangerHovered: {
 		backgroundColor: "rgba(220, 38, 38, 0.1)",
-	},
-	placeholder: {
-		width: size.touchTarget,
-		height: size.touchTarget,
 	},
 	menu: {
 		outlineWidth: 0,
@@ -215,7 +213,7 @@ export function PostActions({ postId, isOwner }: PostActionsProps) {
 	const [isPending, startTransition] = useTransition();
 
 	if (!isOwner) {
-		return <div {...stylex.props(styles.placeholder)} />;
+		return null;
 	}
 
 	const handleAction = async (key: React.Key) => {
@@ -230,6 +228,7 @@ export function PostActions({ postId, isOwner }: PostActionsProps) {
 				description: "정말 삭제하시겠습니까?",
 				confirmText: "삭제",
 				cancelText: "취소",
+				isDestructive: true,
 			});
 			if (!confirmed) return;
 

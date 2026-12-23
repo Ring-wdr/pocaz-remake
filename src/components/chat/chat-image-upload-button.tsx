@@ -1,7 +1,7 @@
 "use client";
 
 import * as stylex from "@stylexjs/stylex";
-import { Plus } from "lucide-react";
+import { Loader2, Plus } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { colors, radius, size } from "@/app/global-tokens.stylex";
@@ -12,8 +12,20 @@ interface ChatImageUploadButtonProps {
 	disabled?: boolean;
 }
 
+const spin = stylex.keyframes({
+	"0%": { transform: "rotate(0deg)" },
+	"100%": { transform: "rotate(360deg)" },
+});
+
 const styles = stylex.create({
+	spinner: {
+		animationName: spin,
+		animationDuration: "1s",
+		animationIterationCount: "infinite",
+		animationTimingFunction: "linear",
+	},
 	button: {
+		flexShrink: 0,
 		display: "flex",
 		alignItems: "center",
 		justifyContent: "center",
@@ -24,10 +36,6 @@ const styles = stylex.create({
 		borderWidth: 0,
 		cursor: "pointer",
 		color: colors.textMuted,
-		fontSize: "20px",
-	},
-	hiddenInput: {
-		display: "none",
 	},
 });
 
@@ -87,21 +95,32 @@ export function ChatImageUploadButton({
 	};
 
 	return (
-		<button
-			type="button"
-			aria-label="이미지 첨부"
-			onClick={handlePickImage}
-			disabled={disabled || isUploading}
-			{...stylex.props(styles.button)}
-		>
+		<>
+			<button
+				type="button"
+				aria-label={isUploading ? "이미지 올리는 중" : "이미지 첨부"}
+				aria-busy={isUploading}
+				onClick={handlePickImage}
+				disabled={disabled || isUploading}
+				{...stylex.props(styles.button)}
+			>
+				{isUploading ? (
+					<Loader2
+						size={20}
+						aria-hidden="true"
+						{...stylex.props(styles.spinner)}
+					/>
+				) : (
+					<Plus size={20} aria-hidden="true" />
+				)}
+			</button>
 			<input
 				ref={fileInputRef}
 				type="file"
 				accept="image/*"
 				onChange={handleFileChange}
-				{...stylex.props(styles.hiddenInput)}
+				hidden
 			/>
-			<Plus size={20} />
-		</button>
+		</>
 	);
 }

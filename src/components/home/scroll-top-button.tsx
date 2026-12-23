@@ -2,90 +2,71 @@
 
 import * as stylex from "@stylexjs/stylex";
 import { ChevronUp } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
-import {
-	colors,
-	fontSize,
-	radius,
-	size,
-	spacing,
-} from "@/app/global-tokens.stylex";
+import { useEffect, useState } from "react";
+import { colors, radius, size, spacing } from "@/app/global-tokens.stylex";
+
+/** 이만큼(px) 내려오면 버튼을 보여 준다 */
+const SHOW_AFTER = 400;
 
 const styles = stylex.create({
 	wrapper: {
 		position: "sticky",
 		bottom: "25%",
 		height: 0,
-		cursor: "pointer",
 		zIndex: 50,
 	},
-	topBtn: {
+	button: {
 		position: "absolute",
 		right: spacing.xs,
-		width: size.touchTarget,
-		height: size.touchTarget,
-		borderRadius: radius.full,
-		backgroundColor: colors.bgInverse,
-		opacity: 0,
-		transition: "opacity 0.4s",
-		visibility: "hidden",
-	},
-	topBtnActive: {
-		opacity: 1,
-		visibility: "visible",
-	},
-	button: {
 		display: "flex",
 		alignItems: "center",
 		justifyContent: "center",
-		width: "100%",
-		height: "100%",
-		fontSize: fontSize.xl,
-		color: colors.textInverse,
-		backgroundColor: "transparent",
+		width: size.touchTarget,
+		height: size.touchTarget,
 		borderWidth: 0,
+		borderRadius: radius.full,
+		color: colors.textInverse,
+		backgroundColor: colors.bgInverse,
 		cursor: "pointer",
+		opacity: 0,
+		transition: "opacity 0.4s, visibility 0.4s",
+		// 숨긴 동안에는 키보드와 스크린 리더로도 닿지 않게 한다
+		visibility: "hidden",
+	},
+	buttonActive: {
+		opacity: 0.85,
+		visibility: "visible",
 	},
 });
 
-let timer: ReturnType<typeof setTimeout>;
-
 export default function ScrollTopButton() {
-	const [btnStatus, setBtnStatus] = useState(false);
+	const [isVisible, setIsVisible] = useState(false);
 
-	const handleFlow = useCallback(() => {
-		if (timer) clearTimeout(timer);
-		setBtnStatus(true);
-		timer = setTimeout(() => setBtnStatus(false), 1500);
+	useEffect(() => {
+		const updateVisibility = () => setIsVisible(window.scrollY > SHOW_AFTER);
+
+		updateVisibility();
+		window.addEventListener("scroll", updateVisibility, { passive: true });
+		return () => window.removeEventListener("scroll", updateVisibility);
 	}, []);
 
 	const handleTop = () => {
-		window.scrollTo({
-			top: 0,
-			behavior: "smooth",
-		});
-		setBtnStatus(false);
+		const reduceMotion = window.matchMedia(
+			"(prefers-reduced-motion: reduce)",
+		).matches;
+		window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
 	};
-
-	useEffect(() => {
-		window.addEventListener("scroll", handleFlow);
-		return () => {
-			window.removeEventListener("scroll", handleFlow);
-		};
-	}, [handleFlow]);
 
 	return (
 		<div {...stylex.props(styles.wrapper)}>
-			<h3 {...stylex.props(styles.topBtn, btnStatus && styles.topBtnActive)}>
-				<button
-					aria-label="맨 위로"
-					type="button"
-					{...stylex.props(styles.button)}
-					onClick={handleTop}
-				>
-					<ChevronUp size={24} />
-				</button>
-			</h3>
+			<button
+				aria-label="맨 위로"
+				type="button"
+				{...stylex.props(styles.button, isVisible && styles.buttonActive)}
+				onClick={handleTop}
+			>
+				<ChevronUp size={24} aria-hidden="true" />
+			</button>
 		</div>
 	);
 }

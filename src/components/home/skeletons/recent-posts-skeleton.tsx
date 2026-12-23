@@ -21,7 +21,7 @@ const styles = stylex.create({
 	titleSkeleton: {
 		width: "42%",
 		height: `calc(${fontSize.xl} * ${lineHeight.snug})`,
-		marginBottom: spacing.sm,
+		marginBottom: spacing.xs,
 		borderRadius: radius.xs,
 		backgroundColor: colors.skeletonBase,
 		backgroundImage: `linear-gradient(90deg, ${colors.skeletonBase} 25%, ${colors.skeletonHighlight} 50%, ${colors.skeletonBase} 75%)`,
@@ -38,8 +38,9 @@ const styles = stylex.create({
 	},
 	listItem: {
 		display: "flex",
+		alignItems: "center",
 		justifyContent: "space-between",
-		marginBottom: spacing.xxxs,
+		minHeight: "36px",
 	},
 	titleLine: {
 		flex: 1,

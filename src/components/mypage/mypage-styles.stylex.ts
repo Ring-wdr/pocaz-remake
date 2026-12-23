@@ -36,6 +36,14 @@ export const mypageStyles = stylex.create({
 		color: colors.textMuted,
 	},
 	moreLink: {
+		// 글자보다 넓게 눌리도록 여백을 두고, 그만큼 바깥으로 당겨 줄 높이는 그대로 둔다
+		marginTop: "-8px",
+		marginBottom: "-8px",
+		marginRight: "-8px",
+		paddingTop: "8px",
+		paddingBottom: "8px",
+		paddingLeft: "8px",
+		paddingRight: "8px",
 		fontSize: fontSize.sm,
 		color: colors.textMuted,
 		textDecoration: "none",
@@ -62,6 +70,8 @@ export const mypageStyles = stylex.create({
 			default: "transparent",
 			":hover": colors.bgTertiary,
 		},
+		// 카드가 바깥을 잘라 내므로 포커스 테두리를 안쪽에 그린다
+		outlineOffset: "-2px",
 		transition: "background-color 0.2s ease",
 	},
 });

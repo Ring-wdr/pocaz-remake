@@ -118,7 +118,7 @@ describe("상품 상세 헤더의 주인 메뉴", () => {
 			false,
 		);
 		expect(isShown(view.queryByText("상품 상세"))).toBe(true);
-		const back = view.getByRole("link", { name: "마켓으로 돌아가기" });
+		const back = view.getByRole("link", { name: "뒤로 가기" });
 		expect(back.getAttribute("href")).toBe("/market");
 	});
 

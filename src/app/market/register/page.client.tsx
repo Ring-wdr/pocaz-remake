@@ -53,8 +53,16 @@ export default function MarketRegisterPage({
 		}
 
 		toast.success("상품을 등록했습니다.");
-		router.push("/market");
+		// 뒤로 가기로 빈 등록 폼에 돌아오지 않게 폼 자리를 목록으로 바꾼다
+		router.replace("/market");
 	};
 
-	return <MarketForm mode="create" groups={groups} onSubmit={handleSubmit} />;
+	return (
+		<MarketForm
+			mode="create"
+			backHref="/market"
+			groups={groups}
+			onSubmit={handleSubmit}
+		/>
+	);
 }

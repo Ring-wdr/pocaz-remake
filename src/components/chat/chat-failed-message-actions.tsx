@@ -24,8 +24,7 @@ const styles = stylex.create({
 		display: "flex",
 		alignItems: "center",
 		gap: spacing.xxxs,
-		paddingTop: spacing.xxxs,
-		paddingBottom: spacing.xxxs,
+		minHeight: "36px",
 		paddingLeft: spacing.xxs,
 		paddingRight: spacing.xxs,
 		fontSize: fontSize.sm,
@@ -59,7 +58,7 @@ export function ChatFailedMessageActions({
 	return (
 		<div {...stylex.props(styles.actions)}>
 			<span {...stylex.props(styles.text)}>
-				<AlertCircle size={12} />
+				<AlertCircle size={12} aria-hidden="true" />
 				전송 실패
 			</span>
 			<button
@@ -67,7 +66,7 @@ export function ChatFailedMessageActions({
 				onClick={() => onRetry(content, clientId)}
 				{...stylex.props(styles.button)}
 			>
-				<RefreshCw size={12} />
+				<RefreshCw size={12} aria-hidden="true" />
 				재시도
 			</button>
 			<button
@@ -75,7 +74,7 @@ export function ChatFailedMessageActions({
 				onClick={() => onDelete(clientId)}
 				{...stylex.props(styles.button)}
 			>
-				<X size={12} />
+				<X size={12} aria-hidden="true" />
 				삭제
 			</button>
 		</div>

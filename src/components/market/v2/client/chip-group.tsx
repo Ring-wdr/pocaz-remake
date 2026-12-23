@@ -8,10 +8,7 @@ const styles = stylex.create({
 	// fieldset의 기본 테두리·여백·최소 너비를 없앤 칩 묶음
 	group: {
 		minWidth: 0,
-		marginTop: 0,
-		marginLeft: 0,
-		marginRight: 0,
-		marginBottom: spacing.sm,
+		margin: 0,
 		padding: 0,
 		borderWidth: 0,
 	},
@@ -26,10 +23,13 @@ const styles = stylex.create({
 		whiteSpace: "nowrap",
 		borderWidth: 0,
 	},
+	// 스크롤 영역은 바깥을 잘라 내므로, 칩의 포커스 테두리가 들어갈 여백을 두고 같은 만큼 바깥으로 당긴다
 	chips: {
 		display: "flex",
 		gap: spacing.xxs,
 		overflowX: "auto",
+		padding: "4px",
+		margin: "-4px",
 	},
 });
 

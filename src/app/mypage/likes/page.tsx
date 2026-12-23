@@ -1,5 +1,5 @@
 import * as stylex from "@stylexjs/stylex";
-import { AlertTriangle, ArrowLeft, Heart, MessageCircle } from "lucide-react";
+import { AlertTriangle, Heart, MessageCircle } from "lucide-react";
 import Link from "next/link";
 import {
 	colors,
@@ -9,6 +9,7 @@ import {
 	spacing,
 } from "@/app/global-tokens.stylex";
 import { Footer } from "@/components/home";
+import { SubPageHeader } from "@/components/ui";
 import { createMetadata } from "@/lib/metadata";
 import { formatRelativeTime } from "@/utils/date";
 import { api } from "@/utils/eden";
@@ -39,38 +40,6 @@ const styles = stylex.create({
 		flexDirection: "column",
 		backgroundColor: colors.bgPrimary,
 	},
-	header: {
-		display: "flex",
-		alignItems: "center",
-		gap: spacing.xs,
-		paddingTop: spacing.sm,
-		paddingBottom: spacing.sm,
-		paddingLeft: spacing.sm,
-		paddingRight: spacing.sm,
-		borderBottomWidth: 1,
-		borderBottomStyle: "solid",
-		borderBottomColor: colors.borderPrimary,
-	},
-	backButton: {
-		display: "flex",
-		alignItems: "center",
-		justifyContent: "center",
-		width: "36px",
-		height: "36px",
-		color: colors.textSecondary,
-		backgroundColor: "transparent",
-		borderWidth: 0,
-		borderRadius: radius.sm,
-		cursor: "pointer",
-		textDecoration: "none",
-	},
-	headerTitle: {
-		flex: 1,
-		fontSize: fontSize.lg,
-		fontWeight: fontWeight.semibold,
-		color: colors.textSecondary,
-		margin: 0,
-	},
 	content: {
 		flex: 1,
 		paddingTop: spacing.md,
@@ -94,9 +63,13 @@ const styles = stylex.create({
 	},
 	sortTabs: {
 		display: "flex",
+		flexShrink: 0,
 		gap: spacing.xxxs,
 	},
 	sortTab: {
+		display: "inline-flex",
+		alignItems: "center",
+		minHeight: "36px",
 		paddingTop: spacing.xxxs,
 		paddingBottom: spacing.xxxs,
 		paddingLeft: spacing.xs,
@@ -292,27 +265,19 @@ export default async function LikesPage({
 
 	return (
 		<div {...stylex.props(styles.container)}>
-			<header {...stylex.props(styles.header)}>
-				<Link
-					aria-label="마이페이지로 돌아가기"
-					href="/mypage"
-					{...stylex.props(styles.backButton)}
-				>
-					<ArrowLeft size={20} />
-				</Link>
-				<h1 {...stylex.props(styles.headerTitle)}>좋아요한 글</h1>
-			</header>
+			<SubPageHeader title="좋아요한 글" backHref="/mypage" />
 
 			<div {...stylex.props(styles.content)}>
 				<div {...stylex.props(styles.sortRow)}>
 					<p {...stylex.props(styles.helpText)}>
 						페이지당 {PAGE_SIZE}개씩 표시됩니다.
 					</p>
-					<div {...stylex.props(styles.sortTabs)}>
+					<nav aria-label="정렬" {...stylex.props(styles.sortTabs)}>
 						{SORT_OPTIONS.map((option) => (
 							<Link
 								key={option}
 								href={buildHref({ sort: option })}
+								aria-current={sortParam === option ? "true" : undefined}
 								{...stylex.props(
 									styles.sortTab,
 									sortParam === option && styles.sortTabActive,
@@ -321,7 +286,7 @@ export default async function LikesPage({
 								{sortLabels[option]}
 							</Link>
 						))}
-					</div>
+					</nav>
 				</div>
 
 				{error ? (
@@ -343,7 +308,7 @@ export default async function LikesPage({
 								{...stylex.props(styles.postItem)}
 							>
 								<p {...stylex.props(styles.postAuthor)}>{post.user.nickname}</p>
-								<h3 {...stylex.props(styles.postTitle)}>{post.content}</h3>
+								<h2 {...stylex.props(styles.postTitle)}>{post.content}</h2>
 								<div {...stylex.props(styles.postMeta)}>
 									<span {...stylex.props(styles.postTime)}>
 										{formatRelativeTime(
@@ -352,11 +317,15 @@ export default async function LikesPage({
 									</span>
 									<div {...stylex.props(styles.postStats)}>
 										<span {...stylex.props(styles.stat, styles.statLiked)}>
-											<Heart size={14} fill="currentColor" />
+											<Heart
+												size={14}
+												fill="currentColor"
+												aria-label="좋아요"
+											/>
 											{post.likeCount}
 										</span>
 										<span {...stylex.props(styles.stat)}>
-											<MessageCircle size={14} />
+											<MessageCircle size={14} aria-label="댓글" />
 											{post.replyCount}
 										</span>
 									</div>

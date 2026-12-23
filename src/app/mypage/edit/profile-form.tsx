@@ -14,7 +14,13 @@ import {
 } from "react";
 import { toast } from "sonner";
 
-import { colors, fontSize, spacing } from "@/app/global-tokens.stylex";
+import {
+	colors,
+	fontSize,
+	radius,
+	size,
+	spacing,
+} from "@/app/global-tokens.stylex";
 import { Button, Input } from "@/components/ui";
 import { myUserQueryKey } from "@/lib/queries/users";
 import { api } from "@/utils/eden";
@@ -73,11 +79,11 @@ const styles = stylex.create({
 		display: "flex",
 		alignItems: "center",
 		justifyContent: "center",
-		width: "32px",
-		height: "32px",
+		width: size.touchTarget,
+		height: size.touchTarget,
 		backgroundColor: colors.bgInverse,
 		borderWidth: 0,
-		borderRadius: "16px",
+		borderRadius: radius.full,
 		color: colors.textInverse,
 		cursor: "pointer",
 	},
@@ -95,11 +101,6 @@ const styles = stylex.create({
 		flexDirection: "column",
 		gap: spacing.md,
 	},
-	headerActions: {
-		display: "flex",
-		justifyContent: "flex-end",
-		marginBottom: spacing.sm,
-	},
 });
 
 interface EditProfileFormProps {
@@ -108,7 +109,13 @@ interface EditProfileFormProps {
 	initialAvatar: string | null;
 }
 
-type NicknameStatus = "idle" | "checking" | "available" | "taken" | "invalid";
+type NicknameStatus =
+	| "idle"
+	| "checking"
+	| "available"
+	| "taken"
+	| "invalid"
+	| "failed";
 
 export default function EditProfileForm({
 	initialEmail,
@@ -151,13 +158,13 @@ export default function EditProfileForm({
 				});
 
 				if (error || !data) {
-					setNicknameStatus("invalid");
+					setNicknameStatus("failed");
 					return;
 				}
 
 				setNicknameStatus(data.available ? "available" : "taken");
 			} catch {
-				setNicknameStatus("invalid");
+				setNicknameStatus("failed");
 			}
 		},
 		[initialNickname],
@@ -286,8 +293,8 @@ export default function EditProfileForm({
 				return "사용 가능한 닉네임입니다.";
 			case "taken":
 				return "이미 사용 중인 닉네임입니다.";
-			case "invalid":
-				return "2-20자 이내로 입력해 주세요";
+			case "failed":
+				return "닉네임을 확인하지 못했습니다. 잠시 후 다시 입력해 주세요.";
 			default:
 				return "2-20자 이내로 입력해 주세요";
 		}
@@ -307,6 +314,7 @@ export default function EditProfileForm({
 				return <Check size={16} color={colors.statusSuccess} />;
 			case "taken":
 			case "invalid":
+			case "failed":
 				return <X size={16} color={colors.statusError} />;
 			default:
 				return null;
@@ -315,32 +323,23 @@ export default function EditProfileForm({
 
 	const nicknameHint = getNicknameHint();
 	const hasNicknameError =
-		nicknameStatus === "taken" || nicknameStatus === "invalid";
+		nicknameStatus === "taken" ||
+		nicknameStatus === "invalid" ||
+		nicknameStatus === "failed";
 
 	return (
 		<>
-			<div {...stylex.props(styles.headerActions)}>
-				<Button
-					variant="ghost"
-					onClick={handleSave}
-					disabled={!canSave}
-					size="sm"
-				>
-					{isSaving && <Loader2 size={16} {...stylex.props(styles.spinner)} />}
-					{isSaving ? "저장 중..." : "저장"}
-				</Button>
-			</div>
 			<div {...stylex.props(styles.avatarSection)}>
 				<div {...stylex.props(styles.avatarWrap)}>
 					{avatarUrl ? (
 						<img
 							src={avatarUrl}
-							alt="프로필"
+							alt="내 프로필 사진"
 							{...stylex.props(styles.avatar)}
 						/>
 					) : (
 						<div {...stylex.props(styles.avatarPlaceholder)}>
-							<User size={40} />
+							<User size={40} aria-hidden="true" />
 						</div>
 					)}
 					<button
@@ -392,6 +391,17 @@ export default function EditProfileForm({
 					error={hasNicknameError ? nicknameHint : undefined}
 					helperText={!hasNicknameError ? nicknameHint : undefined}
 				/>
+
+				<Button onClick={handleSave} disabled={!canSave} fullWidth>
+					{isSaving && (
+						<Loader2
+							size={16}
+							aria-hidden="true"
+							{...stylex.props(styles.spinner)}
+						/>
+					)}
+					{isSaving ? "저장 중..." : "저장"}
+				</Button>
 			</div>
 		</>
 	);

@@ -7,6 +7,7 @@ export interface OpenConfirmOptions {
 	fields?: ConfirmModalField[];
 	confirmText?: string;
 	cancelText?: string;
+	isDestructive?: boolean;
 }
 
 /**
@@ -62,6 +63,7 @@ export async function openConfirm(
 				fields={options.fields}
 				confirmText={options.confirmText}
 				cancelText={options.cancelText}
+				isDestructive={options.isDestructive}
 				onConfirm={handleConfirm}
 				onClose={handleClose}
 			/>
@@ -87,6 +89,7 @@ export async function confirmAction(options: {
 	description?: string;
 	confirmText?: string;
 	cancelText?: string;
+	isDestructive?: boolean;
 }): Promise<boolean> {
 	const result = await openConfirm(options);
 	return result !== null;

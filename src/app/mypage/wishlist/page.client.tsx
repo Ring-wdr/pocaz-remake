@@ -11,6 +11,7 @@ import {
 	fontSize,
 	fontWeight,
 	radius,
+	size,
 	spacing,
 } from "@/app/global-tokens.stylex";
 import { api } from "@/utils/eden";
@@ -25,13 +26,17 @@ const styles = stylex.create({
 	},
 	productGrid: {
 		display: "grid",
-		gridTemplateColumns: "repeat(2, 1fr)",
+		gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
 		gap: spacing.xs,
 	},
+	// 찜 해제 버튼은 상품 링크 안에 넣지 않고 형제로 두고 사진 위에 겹친다
 	productItem: {
-		display: "flex",
-		flexDirection: "column",
+		position: "relative",
 		backgroundColor: colors.bgSecondary,
+		borderRadius: radius.md,
+	},
+	productLink: {
+		display: "block",
 		borderRadius: radius.md,
 		overflow: "hidden",
 		textDecoration: "none",
@@ -57,17 +62,18 @@ const styles = stylex.create({
 	},
 	wishlistButton: {
 		position: "absolute",
-		top: spacing.xxs,
-		right: spacing.xxs,
+		top: spacing.xxxs,
+		right: spacing.xxxs,
 		display: "flex",
 		alignItems: "center",
 		justifyContent: "center",
-		width: "32px",
-		height: "32px",
+		width: size.touchTarget,
+		height: size.touchTarget,
+		// 사진 위에 놓이므로 화면 모드와 관계없이 흰 바탕에 빨간 하트로 둔다
 		backgroundColor: "rgba(255,255,255,0.9)",
 		borderWidth: 0,
-		borderRadius: "16px",
-		color: colors.statusError,
+		borderRadius: radius.full,
+		color: "#dc2626",
 		cursor: "pointer",
 	},
 	wishlistButtonDisabled: {
@@ -171,13 +177,7 @@ export default function WishlistClient({ products }: WishlistClientProps) {
 	const [removingId, setRemovingId] = useState<string | null>(null);
 	const [isPending, startTransition] = useTransition();
 
-	const handleRemoveWishlist = async (
-		e: React.MouseEvent,
-		productId: string,
-	) => {
-		e.preventDefault();
-		e.stopPropagation();
-
+	const handleRemoveWishlist = async (productId: string) => {
 		if (removingId) return;
 
 		setRemovingId(productId);
@@ -210,65 +210,62 @@ export default function WishlistClient({ products }: WishlistClientProps) {
 						const isRemoving = removingId === product.id;
 
 						return (
-							<Link
-								key={product.id}
-								href={product.href}
-								{...stylex.props(styles.productItem)}
-							>
-								<div {...stylex.props(styles.productImageWrap)}>
-									{product.image ? (
-										<img
-											src={product.image}
-											alt={product.title}
-											{...stylex.props(styles.productImage)}
-										/>
-									) : (
-										<div {...stylex.props(styles.productImagePlaceholder)}>
-											<Store size={32} />
-										</div>
+							<div key={product.id} {...stylex.props(styles.productItem)}>
+								<Link href={product.href} {...stylex.props(styles.productLink)}>
+									<div {...stylex.props(styles.productImageWrap)}>
+										{product.image ? (
+											<img
+												src={product.image}
+												alt=""
+												{...stylex.props(styles.productImage)}
+											/>
+										) : (
+											<div {...stylex.props(styles.productImagePlaceholder)}>
+												<Store size={32} aria-hidden="true" />
+											</div>
+										)}
+										<span
+											{...stylex.props(
+												styles.statusBadge,
+												styles[statusStyles[status]],
+											)}
+										>
+											{statusLabels[status]}
+										</span>
+									</div>
+									<div {...stylex.props(styles.productInfo)}>
+										<p {...stylex.props(styles.productSeller)}>
+											{product.seller}
+										</p>
+										<h2 {...stylex.props(styles.productTitle)}>
+											{product.title}
+										</h2>
+										<p {...stylex.props(styles.productPrice)}>
+											{product.price
+												? `${product.price.toLocaleString()}원`
+												: "가격협의"}
+										</p>
+									</div>
+								</Link>
+								<button
+									aria-label={`${product.title} 찜 해제`}
+									type="button"
+									onClick={() => handleRemoveWishlist(product.id)}
+									disabled={isRemoving || isPending}
+									{...stylex.props(
+										styles.wishlistButton,
+										(isRemoving || isPending) && styles.wishlistButtonDisabled,
 									)}
-									<span
-										{...stylex.props(
-											styles.statusBadge,
-											styles[statusStyles[status]],
-										)}
-									>
-										{statusLabels[status]}
-									</span>
-									<button
-										aria-label="찜 해제"
-										type="button"
-										onClick={(e) => handleRemoveWishlist(e, product.id)}
-										disabled={isRemoving || isPending}
-										{...stylex.props(
-											styles.wishlistButton,
-											(isRemoving || isPending) &&
-												styles.wishlistButtonDisabled,
-										)}
-									>
-										<Heart size={18} fill="currentColor" />
-									</button>
-								</div>
-								<div {...stylex.props(styles.productInfo)}>
-									<p {...stylex.props(styles.productSeller)}>
-										{product.seller}
-									</p>
-									<h3 {...stylex.props(styles.productTitle)}>
-										{product.title}
-									</h3>
-									<p {...stylex.props(styles.productPrice)}>
-										{product.price
-											? `${product.price.toLocaleString()}원`
-											: "가격협의"}
-									</p>
-								</div>
-							</Link>
+								>
+									<Heart size={18} fill="currentColor" aria-hidden="true" />
+								</button>
+							</div>
 						);
 					})}
 				</div>
 			) : (
 				<div {...stylex.props(styles.emptyState)}>
-					<Heart size={48} />
+					<Heart size={48} aria-hidden="true" />
 					<p {...stylex.props(styles.emptyText)}>찜한 상품이 없습니다</p>
 				</div>
 			)}

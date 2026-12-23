@@ -1,5 +1,4 @@
 import * as stylex from "@stylexjs/stylex";
-import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -14,7 +13,7 @@ import {
 	spacing,
 } from "@/app/global-tokens.stylex";
 import { Footer } from "@/components/home";
-import { Avatar } from "@/components/ui";
+import { Avatar, SubPageHeader } from "@/components/ui";
 import UserMarketList from "@/components/users/user-market-list";
 import UserReviewList from "@/components/users/user-review-list";
 import { getCurrentUser } from "@/lib/auth/actions";
@@ -38,37 +37,6 @@ const styles = stylex.create({
 		display: "flex",
 		flexDirection: "column",
 		backgroundColor: colors.bgPrimary,
-	},
-	header: {
-		display: "flex",
-		alignItems: "center",
-		gap: spacing.xs,
-		paddingTop: spacing.sm,
-		paddingBottom: spacing.sm,
-		paddingLeft: spacing.sm,
-		paddingRight: spacing.sm,
-		borderBottomWidth: 1,
-		borderBottomStyle: "solid",
-		borderBottomColor: colors.borderPrimary,
-	},
-	backButton: {
-		display: "flex",
-		alignItems: "center",
-		justifyContent: "center",
-		width: size.touchTarget,
-		height: size.touchTarget,
-		color: colors.textSecondary,
-		backgroundColor: "transparent",
-		borderWidth: 0,
-		borderRadius: radius.sm,
-		textDecoration: "none",
-	},
-	headerTitle: {
-		flex: 1,
-		fontSize: fontSize.lg,
-		fontWeight: fontWeight.semibold,
-		color: colors.textSecondary,
-		margin: 0,
 	},
 	content: {
 		flex: 1,
@@ -102,8 +70,9 @@ const styles = stylex.create({
 	},
 	editLink: {
 		flexShrink: 0,
-		paddingTop: spacing.xxs,
-		paddingBottom: spacing.xxs,
+		display: "inline-flex",
+		alignItems: "center",
+		minHeight: size.touchTarget,
 		paddingLeft: spacing.xs,
 		paddingRight: spacing.xs,
 		fontSize: fontSize.md,
@@ -290,24 +259,11 @@ export default async function UserProfilePage({
 
 	return (
 		<div {...stylex.props(styles.container)}>
-			<header {...stylex.props(styles.header)}>
-				<Link
-					aria-label="마켓으로 돌아가기"
-					href="/market"
-					{...stylex.props(styles.backButton)}
-				>
-					<ArrowLeft size={20} />
-				</Link>
-				<h1 {...stylex.props(styles.headerTitle)}>프로필</h1>
-			</header>
+			<SubPageHeader title="프로필" backHref="/market" />
 
-			<main {...stylex.props(styles.content)}>
+			<div {...stylex.props(styles.content)}>
 				<section aria-label="프로필 정보" {...stylex.props(styles.profile)}>
-					<Avatar
-						size="xl"
-						src={profile.profileImage ?? undefined}
-						alt={`${profile.nickname} 프로필 사진`}
-					/>
+					<Avatar size="xl" src={profile.profileImage ?? undefined} alt="" />
 					<div {...stylex.props(styles.profileInfo)}>
 						<h2 {...stylex.props(styles.nickname)}>{profile.nickname}</h2>
 						<p {...stylex.props(styles.joinedAt)}>
@@ -338,7 +294,7 @@ export default async function UserProfilePage({
 				</nav>
 
 				{tabContent}
-			</main>
+			</div>
 
 			<Footer />
 		</div>

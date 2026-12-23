@@ -60,7 +60,7 @@ const images = Object.assign(
 	{ post: addImages },
 );
 const markets = mock((_params: { id: string }) => ({ put, images }));
-const push = mock((_href: string) => {});
+const replace = mock((_href: string) => {});
 const refresh = mock(() => {});
 const toast = { success: mock(), error: mock() };
 
@@ -74,7 +74,7 @@ registerDom();
 const actualNavigation = await import("next/navigation");
 mock.module("next/navigation", () => ({
 	...actualNavigation,
-	useRouter: () => ({ push, refresh, back: () => {} }),
+	useRouter: () => ({ replace, refresh, back: () => {} }),
 }));
 
 const { cleanup, fireEvent, render, waitFor } = await import(
@@ -148,7 +148,7 @@ function renderEditPage(values: MarketFormValues = initialValues) {
 			}) as HTMLInputElement,
 		removeImage: (index: number) =>
 			fireEvent.click(
-				view.getAllByRole("button", { name: "이미지 삭제" })[index],
+				view.getAllByRole("button", { name: /^상품 이미지 \d+ 삭제$/ })[index],
 			),
 		pickFiles: (...files: File[]) =>
 			fireEvent.change(view.getByLabelText("상품 이미지 업로드"), {
@@ -174,7 +174,7 @@ describe("상품 수정 저장", () => {
 	beforeEach(() => {
 		queryClient = new QueryClient();
 		calls.length = 0;
-		for (const fn of [markets, push, refresh, toast.success, toast.error]) {
+		for (const fn of [markets, replace, refresh, toast.success, toast.error]) {
 			fn.mockClear();
 		}
 		put.mockClear();
@@ -218,8 +218,8 @@ describe("상품 수정 저장", () => {
 		});
 		expect(deleteImage).toHaveBeenCalledWith({ imageId: "image-1" });
 		expect(toast.error).not.toHaveBeenCalled();
-		expect(push).toHaveBeenCalledTimes(1);
-		expect(push).toHaveBeenCalledWith("/market/market-1");
+		expect(replace).toHaveBeenCalledTimes(1);
+		expect(replace).toHaveBeenCalledWith("/market/market-1");
 		expect(refresh).toHaveBeenCalledTimes(1);
 		expect(invalidate).toHaveBeenCalledWith({ queryKey: ["chat", "rooms"] });
 		expect(invalidate).toHaveBeenCalledWith({
@@ -236,7 +236,7 @@ describe("상품 수정 저장", () => {
 
 		await waitFor(() => expect(toast.success).toHaveBeenCalled());
 		expect(calls).toEqual(["put"]);
-		expect(push).toHaveBeenCalledWith("/market/market-1");
+		expect(replace).toHaveBeenCalledWith("/market/market-1");
 	});
 
 	test("가격을 비우고 협상 가능으로 저장하면 price: null로 가격을 지운다", async () => {
@@ -321,7 +321,7 @@ describe("상품 수정 저장", () => {
 			expect(toast.error).toHaveBeenCalledWith(INFO_FAILED);
 			expect(toast.success).not.toHaveBeenCalled();
 			expect(calls).toEqual(["put"]);
-			expect(push).not.toHaveBeenCalled();
+			expect(replace).not.toHaveBeenCalled();
 			expect(refresh).not.toHaveBeenCalled();
 			// 아무것도 바뀌지 않았으니 캐시도 그대로 둔다
 			expect(invalidate).not.toHaveBeenCalled();
@@ -368,7 +368,7 @@ describe("상품 수정 저장", () => {
 
 			expect(toast.error).toHaveBeenCalledWith(message);
 			expect(calls).toEqual(["put", "upload"]);
-			expect(push).not.toHaveBeenCalled();
+			expect(replace).not.toHaveBeenCalled();
 			// 정보는 이미 바뀌었으니 채팅 쪽 캐시는 새로 받는다
 			expect(invalidate).toHaveBeenCalledWith({ queryKey: ["chat", "rooms"] });
 
@@ -398,7 +398,7 @@ describe("상품 수정 저장", () => {
 		);
 		// 이미지가 0장이 되는 일이 없도록 삭제는 시작하지 않는다
 		expect(calls).toEqual(["put", "upload", "add-images"]);
-		expect(push).not.toHaveBeenCalled();
+		expect(replace).not.toHaveBeenCalled();
 
 		calls.length = 0;
 		await save(page);
@@ -431,7 +431,7 @@ describe("상품 수정 저장", () => {
 			"delete:image-1",
 			"delete:image-2",
 		]);
-		expect(push).not.toHaveBeenCalled();
+		expect(replace).not.toHaveBeenCalled();
 		const failedId = calls[3];
 
 		calls.length = 0;
@@ -442,7 +442,7 @@ describe("상품 수정 저장", () => {
 		expect(calls).toEqual(["put", failedId]);
 		expect(addImages).toHaveBeenCalledTimes(1);
 		expect(uploadFiles).toHaveBeenCalledTimes(1);
-		expect(push).toHaveBeenCalledWith("/market/market-1");
+		expect(replace).toHaveBeenCalledWith("/market/market-1");
 		logged.mockRestore();
 	});
 
@@ -462,7 +462,7 @@ describe("상품 수정 저장", () => {
 		);
 		expect(calls).toEqual(["put", "delete:image-1"]);
 		expect(toast.error).not.toHaveBeenCalled();
-		expect(push).toHaveBeenCalledWith("/market/market-1");
+		expect(replace).toHaveBeenCalledWith("/market/market-1");
 		logged.mockRestore();
 	});
 

@@ -92,7 +92,7 @@ export default function UserMarketList({
 	if (items.length === 0) {
 		return (
 			<div {...stylex.props(styles.empty)}>
-				<Store size={48} />
+				<Store size={48} aria-hidden="true" />
 				<p {...stylex.props(styles.emptyText)}>아직 판매 중인 상품이 없어요</p>
 			</div>
 		);

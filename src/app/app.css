@@ -18,6 +18,33 @@
 		-moz-tab-size: 4;
 		tab-size: 4;
 		line-height: 1.5;
+		/* 고정된 상단 바와 하단 메뉴에 포커스된 요소가 가려지지 않게 한다 */
+		scroll-padding-top: 72px;
+		scroll-padding-bottom: 136px;
+	}
+
+	/* 키보드 포커스 표시. 컴포넌트가 따로 정하면 그 스타일이 이긴다 */
+	:focus-visible {
+		outline: 2px solid #2563eb;
+		outline-offset: 2px;
+	}
+
+	@media (prefers-color-scheme: dark) {
+		:focus-visible {
+			outline-color: #60a5fa;
+		}
+	}
+
+	/* 움직임 줄이기를 켠 사용자에게는 반복 애니메이션과 전환을 보여 주지 않는다 */
+	@media (prefers-reduced-motion: reduce) {
+		*,
+		*::before,
+		*::after {
+			animation-duration: 0.01ms !important;
+			animation-iteration-count: 1 !important;
+			transition-duration: 0.01ms !important;
+			scroll-behavior: auto !important;
+		}
 	}
 	/* Body defaults */
 	body {
@@ -50,6 +77,20 @@
 	select {
 		font: inherit;
 		color: inherit;
+	}
+
+	/* iOS는 글자가 16px보다 작은 입력칸을 누르면 화면을 확대한다. 터치 기기에서는 모든 입력칸을 16px로 맞춘다 */
+	@media (pointer: coarse) {
+		input,
+		textarea,
+		select {
+			font-size: 16px !important;
+		}
+	}
+
+	/* 검색창에는 지우기 버튼을 따로 그리므로 브라우저 기본 버튼은 숨긴다 */
+	input[type="search"]::-webkit-search-cancel-button {
+		appearance: none;
 	}
 
 	/* Button reset */

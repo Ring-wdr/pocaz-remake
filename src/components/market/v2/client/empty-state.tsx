@@ -25,10 +25,7 @@ const styles = stylex.create({
 		margin: 0,
 	},
 	error: {
-		marginTop: spacing.sm,
-		textAlign: "center",
 		color: colors.statusError,
-		fontSize: fontSize.sm,
 	},
 });
 
@@ -40,8 +37,12 @@ export default function EmptyState({ error }: EmptyStateProps) {
 	return (
 		<output aria-live="polite" {...stylex.props(styles.container)}>
 			<Store size={48} {...stylex.props(styles.icon)} />
-			<p {...stylex.props(styles.text)}>조건에 맞는 상품이 없습니다</p>
-			{error && <p {...stylex.props(styles.error)}>{error}</p>}
+			{error ? (
+				// 불러오지 못한 것을 결과가 없는 것처럼 보여 주지 않는다
+				<p {...stylex.props(styles.text, styles.error)}>{error}</p>
+			) : (
+				<p {...stylex.props(styles.text)}>조건에 맞는 상품이 없습니다</p>
+			)}
 		</output>
 	);
 }

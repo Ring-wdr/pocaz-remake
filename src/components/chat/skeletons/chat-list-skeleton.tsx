@@ -39,7 +39,7 @@ const styles = stylex.create({
 		gap: spacing.xxs,
 	},
 	filterPill: {
-		height: `calc(${fontSize.sm} * ${lineHeight.normal} + ${spacing.xxxs} * 2)`,
+		height: "36px",
 		borderRadius: radius.md,
 		backgroundImage: `linear-gradient(90deg, ${colors.skeletonBase} 25%, ${colors.skeletonHighlight} 50%, ${colors.skeletonBase} 75%)`,
 		backgroundSize: "200% 100%",

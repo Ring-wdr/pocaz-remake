@@ -3,7 +3,8 @@
 이 문서는 에이전트가 후속 작업을 잡을 때 체크할 수 있는 TODO 리스트입니다. 각 항목은 파일/경로 단서와 함께 제공됩니다.
 
 ## 홈/로그인
-- [ ] 홈 슬라이더 컨트롤·오토플레이/접근성 강화, 추천/검색 UX 보강 (`src/app/page.tsx`, `src/components/home`)
+- [v] 홈 슬라이더 컨트롤·오토플레이/접근성 강화 (`src/components/home/main-slider.tsx`)
+- [ ] 홈 추천/검색 UX 보강 (`src/app/page.tsx`, `src/components/home`)
 - [v] 로그인 로딩/에러 상태 및 추가 로그인 옵션 검토 (`src/app/login/page.tsx`)
 
 ## 커뮤니티

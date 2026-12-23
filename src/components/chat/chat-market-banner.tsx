@@ -243,11 +243,7 @@ export function ChatMarketBanner({
 		<div {...stylex.props(styles.banner)}>
 			<Link href={`/market/${market.id}`} {...stylex.props(styles.link)}>
 				{market.thumbnail && (
-					<img
-						src={market.thumbnail}
-						alt={market.title}
-						{...stylex.props(styles.image)}
-					/>
+					<img src={market.thumbnail} alt="" {...stylex.props(styles.image)} />
 				)}
 				<div {...stylex.props(styles.info)}>
 					<p {...stylex.props(styles.title)}>{market.title}</p>

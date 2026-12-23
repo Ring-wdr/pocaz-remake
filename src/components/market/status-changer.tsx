@@ -35,23 +35,15 @@ const styles = stylex.create({
 		display: "flex",
 		alignItems: "center",
 		gap: spacing.xxxs,
-		paddingTop: spacing.xxxs,
-		paddingBottom: spacing.xxxs,
-		paddingLeft: spacing.xxs,
-		paddingRight: spacing.xxs,
-		borderRadius: radius.xs,
-		fontSize: "12px",
+		minHeight: "36px",
+		paddingLeft: spacing.xs,
+		paddingRight: spacing.xs,
+		borderRadius: radius.sm,
+		fontSize: fontSize.sm,
 		fontWeight: fontWeight.semibold,
 		color: colors.textInverse,
 		borderWidth: 0,
 		cursor: "pointer",
-		outlineWidth: 0,
-	},
-	triggerFocusVisible: {
-		outlineWidth: 2,
-		outlineStyle: "solid",
-		outlineColor: colors.accentPrimary,
-		outlineOffset: "2px",
 	},
 	statusAvailable: {
 		backgroundColor: colors.accentPrimary,
@@ -186,22 +178,11 @@ export default function StatusChanger({
 						styles.trigger,
 						styles[statusStyles[selectedStatus]],
 					)}
-					data-focus-visible-added=""
-					style={{
-						outlineWidth: undefined,
-					}}
 				>
-					{({ isFocusVisible }) => (
-						<span
-							{...stylex.props(
-								styles.selectValue,
-								isFocusVisible && styles.triggerFocusVisible,
-							)}
-						>
-							<SelectValue>{marketStatusLabels[selectedStatus]}</SelectValue>
-							<ChevronDown size={14} />
-						</span>
-					)}
+					<span {...stylex.props(styles.selectValue)}>
+						<SelectValue>{marketStatusLabels[selectedStatus]}</SelectValue>
+						<ChevronDown size={14} />
+					</span>
 				</Button>
 				<Popover {...stylex.props(styles.popover)}>
 					<ListBox {...stylex.props(styles.listBox)}>

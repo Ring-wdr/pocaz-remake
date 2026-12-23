@@ -128,6 +128,7 @@ export function MarketActions({ marketId, isOwner }: MarketActionsProps) {
 			description: "정말 삭제하시겠습니까? 채팅방과 찜도 함께 사라집니다.",
 			confirmText: "삭제",
 			cancelText: "취소",
+			isDestructive: true,
 		});
 		if (!confirmed) return;
 

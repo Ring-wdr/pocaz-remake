@@ -102,8 +102,9 @@ function renderList(
 	return render(
 		<QueryClientProvider client={queryClient}>
 			<MarketListClient
-				initialState={emptyState}
-				initialFilters={defaultFilters}
+				// 서버가 화면을 열 때마다 새 객체를 주는 것처럼 매번 새로 만든다
+				initialState={{ ...emptyState }}
+				initialFilters={{ ...defaultFilters }}
 				groups={[]}
 				initialGroupArtists={null}
 				limit={20}
@@ -144,6 +145,47 @@ describe("마켓 목록 필터", () => {
 
 		expect(view.queryByText("판매완료 상품")).not.toBeNull();
 		expect(view.queryByText("예약중 상품")).toBeNull();
+	});
+
+	test("검색한 뒤 검색어를 지우면 전체 목록을 다시 불러온다", () => {
+		const view = renderList({
+			initialFilters: { ...defaultFilters, keyword: "장원영" },
+		});
+
+		fireEvent.click(view.getByRole("button", { name: "검색어 지우기" }));
+
+		expect(requests).toHaveLength(1);
+		expect(requests[0].query).toMatchObject({ keyword: "" });
+		expect(window.location.search).toBe("");
+	});
+
+	test("상세에 갔다가 뒤로 오면 건 필터와 불러온 목록이 그대로 있다", async () => {
+		// 뒤로 가기로 돌아온 화면은 처음 받은 props 객체를 그대로 다시 쓴다
+		const props = {
+			initialState: { ...emptyState },
+			initialFilters: { ...defaultFilters },
+		};
+		const first = renderList(props);
+		fireEvent.click(first.getByRole("button", { name: "예약중" }));
+		await act(async () => requests[0].resolve(pageOf("예약중 상품")));
+		first.unmount();
+
+		const back = renderList(props);
+
+		expect(back.queryByText("예약중 상품") !== null).toBe(true);
+		expect(
+			back.getByRole("button", { name: "예약중" }).getAttribute("aria-pressed"),
+		).toBe("true");
+		expect(requests).toHaveLength(1);
+		back.unmount();
+
+		// 새로 연 화면(새 props)에는 이전 상태가 섞이지 않는다
+		const fresh = renderList();
+		expect(
+			fresh
+				.getByRole("button", { name: "예약중" })
+				.getAttribute("aria-pressed"),
+		).toBe("false");
 	});
 
 	test("상품 상태 칩과 협상 가능 토글이 요청과 주소창 쿼리에 반영된다", () => {

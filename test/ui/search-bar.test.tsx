@@ -13,7 +13,7 @@ describe("Enter로 보내는 입력창", () => {
 		const view = render(
 			<SearchBar placeholder="검색" defaultValue="포카" onSearch={onSearch} />,
 		);
-		const input = view.getByRole("textbox", { name: "검색" });
+		const input = view.getByRole("searchbox", { name: "검색" });
 
 		// 크롬은 조합 중 Enter 한 번에 keydown을 두 번 보낸다
 		fireEvent.keyDown(input, { key: "Enter", isComposing: true });

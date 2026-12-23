@@ -1,5 +1,6 @@
 import * as stylex from "@stylexjs/stylex";
 import { colors, radius, spacing } from "@/app/global-tokens.stylex";
+import { SubPageHeader } from "@/components/ui";
 
 const shimmer = stylex.keyframes({
 	"0%": { backgroundPosition: "-200% 0" },
@@ -12,37 +13,6 @@ const styles = stylex.create({
 		display: "flex",
 		flexDirection: "column",
 		backgroundColor: colors.bgPrimary,
-	},
-	header: {
-		display: "flex",
-		alignItems: "center",
-		gap: spacing.xs,
-		padding: spacing.sm,
-		borderBottomWidth: 1,
-		borderBottomStyle: "solid",
-		borderBottomColor: colors.borderPrimary,
-	},
-	backButton: {
-		width: "36px",
-		height: "36px",
-		borderRadius: "18px",
-		backgroundImage: `linear-gradient(90deg, ${colors.skeletonBase} 25%, ${colors.skeletonHighlight} 50%, ${colors.skeletonBase} 75%)`,
-		backgroundSize: "200% 100%",
-		animationName: shimmer,
-		animationDuration: "1.5s",
-		animationTimingFunction: "ease-in-out",
-		animationIterationCount: "infinite",
-	},
-	headerTitle: {
-		flex: 1,
-		height: "24px",
-		borderRadius: radius.sm,
-		backgroundImage: `linear-gradient(90deg, ${colors.skeletonBase} 25%, ${colors.skeletonHighlight} 50%, ${colors.skeletonBase} 75%)`,
-		backgroundSize: "200% 100%",
-		animationName: shimmer,
-		animationDuration: "1.5s",
-		animationTimingFunction: "ease-in-out",
-		animationIterationCount: "infinite",
 	},
 	content: {
 		flex: 1,
@@ -141,10 +111,7 @@ const styles = stylex.create({
 export default function Loading() {
 	return (
 		<div {...stylex.props(styles.container)}>
-			<header {...stylex.props(styles.header)}>
-				<div {...stylex.props(styles.backButton)} />
-				<div {...stylex.props(styles.headerTitle)} />
-			</header>
+			<SubPageHeader title="활동 내역" backHref="/mypage" />
 
 			<div {...stylex.props(styles.content)}>
 				<div {...stylex.props(styles.chipRow)}>

@@ -24,6 +24,7 @@ const styles = stylex.create({
 	marketImage: {
 		width: "48px",
 		height: "48px",
+		flexShrink: 0,
 		borderRadius: radius.xs,
 		objectFit: "cover",
 		backgroundColor: colors.bgTertiary,
@@ -58,7 +59,7 @@ export function MarketInfoSection({ marketInfo }: MarketInfoSectionProps) {
 			{marketInfo.thumbnail && (
 				<img
 					src={marketInfo.thumbnail}
-					alt={marketInfo.title}
+					alt=""
 					{...stylex.props(styles.marketImage)}
 				/>
 			)}

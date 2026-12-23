@@ -1,7 +1,6 @@
 import * as stylex from "@stylexjs/stylex";
 import {
 	AlertTriangle,
-	ArrowLeft,
 	FileText,
 	Heart,
 	MessageCircle,
@@ -16,6 +15,7 @@ import {
 	spacing,
 } from "@/app/global-tokens.stylex";
 import { Footer } from "@/components/home";
+import { SubPageHeader } from "@/components/ui";
 import { createMetadata } from "@/lib/metadata";
 import { formatRelativeTime } from "@/utils/date";
 import { api } from "@/utils/eden";
@@ -36,38 +36,6 @@ const styles = stylex.create({
 		flexDirection: "column",
 		backgroundColor: colors.bgPrimary,
 	},
-	header: {
-		display: "flex",
-		alignItems: "center",
-		gap: spacing.xs,
-		paddingTop: spacing.sm,
-		paddingBottom: spacing.sm,
-		paddingLeft: spacing.sm,
-		paddingRight: spacing.sm,
-		borderBottomWidth: 1,
-		borderBottomStyle: "solid",
-		borderBottomColor: colors.borderPrimary,
-	},
-	backButton: {
-		display: "flex",
-		alignItems: "center",
-		justifyContent: "center",
-		width: "36px",
-		height: "36px",
-		color: colors.textSecondary,
-		backgroundColor: "transparent",
-		borderWidth: 0,
-		borderRadius: radius.sm,
-		cursor: "pointer",
-		textDecoration: "none",
-	},
-	headerTitle: {
-		flex: 1,
-		fontSize: fontSize.lg,
-		fontWeight: fontWeight.semibold,
-		color: colors.textSecondary,
-		margin: 0,
-	},
 	content: {
 		flex: 1,
 		paddingTop: spacing.md,
@@ -81,16 +49,15 @@ const styles = stylex.create({
 	filterBar: {
 		display: "flex",
 		flexWrap: "wrap",
-		gap: spacing.xs,
+		gap: spacing.xxs,
 	},
 	filterChip: {
 		display: "inline-flex",
 		alignItems: "center",
 		justifyContent: "center",
-		paddingTop: spacing.xxxs,
-		paddingBottom: spacing.xxxs,
-		paddingLeft: spacing.sm,
-		paddingRight: spacing.sm,
+		minHeight: "36px",
+		paddingLeft: spacing.xs,
+		paddingRight: spacing.xs,
 		borderRadius: radius.lg,
 		backgroundColor: colors.bgSecondary,
 		color: colors.textSecondary,
@@ -317,23 +284,15 @@ export default async function ActivityPage({
 
 	return (
 		<div {...stylex.props(styles.container)}>
-			<header {...stylex.props(styles.header)}>
-				<Link
-					aria-label="마이페이지로 돌아가기"
-					href="/mypage"
-					{...stylex.props(styles.backButton)}
-				>
-					<ArrowLeft size={20} />
-				</Link>
-				<h1 {...stylex.props(styles.headerTitle)}>활동 내역</h1>
-			</header>
+			<SubPageHeader title="활동 내역" backHref="/mypage" />
 
 			<div {...stylex.props(styles.content)}>
-				<div {...stylex.props(styles.filterBar)}>
+				<nav aria-label="활동 종류" {...stylex.props(styles.filterBar)}>
 					{filters.map((filter) => (
 						<Link
 							key={filter.key}
 							href={buildHref({ type: filter.key })}
+							aria-current={filter.key === currentType ? "true" : undefined}
 							{...stylex.props(
 								styles.filterChip,
 								filter.key === currentType
@@ -344,7 +303,7 @@ export default async function ActivityPage({
 							{filter.label}
 						</Link>
 					))}
-				</div>
+				</nav>
 				<p {...stylex.props(styles.helpText)}>
 					최신 순으로 정렬되며, 페이지당 {PAGE_SIZE}개씩 표시됩니다.
 				</p>

@@ -1,12 +1,13 @@
 "use client";
 
 import * as stylex from "@stylexjs/stylex";
-import { ArrowLeft, ImagePlus, Loader2, X } from "lucide-react";
+import { ImagePlus, Loader2, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 
 import { colors, size } from "@/app/global-tokens.stylex";
+import { SubPageHeader } from "@/components/ui";
 import { api } from "@/utils/eden";
 
 interface ExistingImage {
@@ -42,54 +43,6 @@ const styles = stylex.create({
 		display: "flex",
 		flexDirection: "column",
 		backgroundColor: colors.bgPrimary,
-	},
-	header: {
-		display: "flex",
-		alignItems: "center",
-		justifyContent: "space-between",
-		paddingTop: "16px",
-		paddingBottom: "16px",
-		paddingLeft: "14px",
-		paddingRight: "14px",
-		borderBottomWidth: 1,
-		borderBottomStyle: "solid",
-		borderBottomColor: colors.borderPrimary,
-	},
-	backButton: {
-		display: "flex",
-		alignItems: "center",
-		justifyContent: "center",
-		width: "40px",
-		height: "40px",
-		backgroundColor: "transparent",
-		borderWidth: 0,
-		cursor: "pointer",
-		fontSize: "24px",
-		color: colors.textPrimary,
-	},
-	headerTitle: {
-		fontSize: "18px",
-		fontWeight: 700,
-		color: colors.textPrimary,
-		margin: 0,
-	},
-	submitButton: {
-		paddingTop: "10px",
-		paddingBottom: "10px",
-		paddingLeft: "20px",
-		paddingRight: "20px",
-		fontSize: "15px",
-		fontWeight: 600,
-		color: colors.textInverse,
-		backgroundColor: colors.bgInverse,
-		borderWidth: 0,
-		borderRadius: "8px",
-		cursor: "pointer",
-		transition: "opacity 0.2s ease",
-	},
-	submitButtonDisabled: {
-		opacity: 0.5,
-		cursor: "not-allowed",
 	},
 	content: {
 		flex: 1,
@@ -135,7 +88,6 @@ const styles = stylex.create({
 		borderStyle: "solid",
 		borderColor: colors.borderPrimary,
 		borderRadius: "12px",
-		outline: "none",
 		resize: "vertical",
 		fontFamily: "inherit",
 		transition: "border-color 0.2s ease",
@@ -148,6 +100,7 @@ const styles = stylex.create({
 		paddingBottom: "8px",
 	},
 	imageUploadButton: {
+		position: "relative",
 		display: "flex",
 		flexDirection: "column",
 		alignItems: "center",
@@ -157,7 +110,10 @@ const styles = stylex.create({
 		backgroundColor: colors.bgSecondary,
 		borderWidth: 2,
 		borderStyle: "dashed",
-		borderColor: colors.borderPrimary,
+		borderColor: {
+			default: colors.borderPrimary,
+			":focus-within": colors.accentPrimary,
+		},
 		borderRadius: "12px",
 		cursor: "pointer",
 		flexShrink: 0,
@@ -184,24 +140,32 @@ const styles = stylex.create({
 		objectFit: "cover",
 		borderRadius: "12px",
 	},
+	// 가로로 스크롤되는 영역은 바깥으로 나온 부분을 잘라 내므로 사진 안쪽에 둔다
 	removeImageButton: {
 		position: "absolute",
-		top: "-8px",
-		right: "-8px",
-		width: "24px",
-		height: "24px",
+		top: "4px",
+		right: "4px",
+		width: "32px",
+		height: "32px",
 		display: "flex",
 		alignItems: "center",
 		justifyContent: "center",
-		backgroundColor: colors.bgInverse,
-		color: colors.textInverse,
+		backgroundColor: "rgba(0,0,0,0.6)",
+		color: "#fff",
 		borderWidth: 0,
 		borderRadius: "50%",
 		cursor: "pointer",
 		fontSize: "14px",
 	},
+	// 보이지만 않게 버튼 위에 덮는다. display: none이면 키보드로 갈 수 없다
 	hiddenInput: {
-		display: "none",
+		position: "absolute",
+		top: 0,
+		left: 0,
+		width: "100%",
+		height: "100%",
+		opacity: 0,
+		cursor: "pointer",
 	},
 	charCount: {
 		fontSize: "12px",
@@ -345,25 +309,18 @@ export default function EditPostClient({
 			}
 
 			toast.success("게시글이 수정되었습니다");
-			router.push(`/community/posts/${postId}`);
+			// 뒤로 가기로 저장하기 전 폼에 돌아오지 않게 폼 자리를 상세로 바꾼다
+			router.replace(`/community/posts/${postId}`);
 			router.refresh();
 		});
 	};
 
 	return (
 		<div {...stylex.props(styles.container)}>
-			<header {...stylex.props(styles.header)}>
-				<button
-					aria-label="뒤로 가기"
-					type="button"
-					onClick={() => router.back()}
-					{...stylex.props(styles.backButton)}
-				>
-					<ArrowLeft size={24} />
-				</button>
-				<h1 {...stylex.props(styles.headerTitle)}>게시글 수정</h1>
-				<div {...stylex.props(styles.backButton)} aria-hidden="true" />
-			</header>
+			<SubPageHeader
+				title="게시글 수정"
+				backHref={`/community/posts/${postId}`}
+			/>
 
 			<div {...stylex.props(styles.content)}>
 				<div {...stylex.props(styles.formGroup)}>
@@ -400,23 +357,23 @@ export default function EditPostClient({
 								{...stylex.props(styles.hiddenInput)}
 							/>
 						</label>
-						{existingImages.map((image) => (
+						{existingImages.map((image, index) => (
 							<div
 								key={image.id}
 								{...stylex.props(styles.imagePreviewContainer)}
 							>
 								<img
 									src={image.imageUrl}
-									alt="첨부 이미지"
+									alt={`첨부 이미지 ${index + 1}`}
 									{...stylex.props(styles.imagePreview)}
 								/>
 								<button
-									aria-label="이미지 삭제"
+									aria-label={`첨부 이미지 ${index + 1} 삭제`}
 									type="button"
 									onClick={() => handleRemoveExistingImage(image.id)}
 									{...stylex.props(styles.removeImageButton)}
 								>
-									<X size={14} />
+									<X size={16} />
 								</button>
 							</div>
 						))}
@@ -431,12 +388,12 @@ export default function EditPostClient({
 									{...stylex.props(styles.imagePreview)}
 								/>
 								<button
-									aria-label="이미지 삭제"
+									aria-label={`새 첨부 이미지 ${index + 1} 삭제`}
 									type="button"
 									onClick={() => handleRemoveNewImage(index)}
 									{...stylex.props(styles.removeImageButton)}
 								>
-									<X size={14} />
+									<X size={16} />
 								</button>
 							</div>
 						))}
@@ -449,6 +406,8 @@ export default function EditPostClient({
 					type="button"
 					onClick={handleSubmit}
 					disabled={isDisabled}
+					aria-label="수정하기"
+					aria-busy={isPending}
 					{...stylex.props(
 						styles.bottomButton,
 						isDisabled && styles.bottomButtonDisabled,

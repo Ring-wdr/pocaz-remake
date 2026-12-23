@@ -48,6 +48,7 @@ const formattedDate = formatKoreanDate(date);
 | `formatChatTime` | 컨텍스트별 | 채팅 목록용 |
 | `formatDayLabel` | "오늘", "어제", "2024.11.30" | 날짜 구분선 |
 | `isSameDay` | boolean | 두 시각이 같은 날인지 |
+| `toIsoDateTime` | "2024-11-30T01:30:00.000Z" | `<time dateTime>`에 넣는 값. 화면에 보이는 글자에는 쓰지 않는다 |
 
 ### URL (`@/utils/url`)
 
@@ -57,6 +58,12 @@ const formattedDate = formatKoreanDate(date);
 | `getApiBaseUrl` | API 기본 URL |
 | `sanitizeReturnPath` | 로그인 뒤 돌아갈 경로를 같은 사이트의 경로로 정리한다(`//host`, `https://…`, `\`, 개행, `/login…`은 `/`). 쿼리나 폼으로 받은 `redirect`·`next`는 항상 이걸 거친다 |
 | `loginHref` | `/login?redirect=<경로>` 주소 만들기. 로그인 화면으로 보내는 곳은 `"/login"`을 직접 쓰지 말고 이걸 쓴다. 클라이언트 링크는 현재 경로를 자동으로 붙이는 `LoginLink`(`@/components/auth/login-link`) |
+
+### History (`@/utils/history`)
+
+| 함수 | 용도 |
+|------|------|
+| `getBackSteps` | 화면의 뒤로 가기가 방문 기록에서 몇 칸 돌아갈지. 직접 부르지 말고 `SubPageHeader`·`BackLink`(`@/components/ui`)를 쓴다 |
 
 ### Keyboard (`@/utils/keyboard`)
 

@@ -28,6 +28,15 @@ function kstDay(date: dayjs.Dayjs) {
 }
 
 /**
+ * `<time dateTime>`에 넣는 ISO 시각. Eden은 응답의 날짜 문자열을 Date로 바꿔 주므로 문자열과 Date를 모두 받는다
+ * (Date를 그대로 속성에 넣으면 서버와 브라우저의 시간대에 따라 다른 글자가 된다). 읽을 수 없는 값이면 undefined.
+ */
+export function toIsoDateTime(value: string | Date): string | undefined {
+	const date = new Date(value);
+	return Number.isNaN(date.getTime()) ? undefined : date.toISOString();
+}
+
+/**
  * 상대 시간 포맷 (10분 전, 1시간 전, 3일 전 등)
  */
 export function formatRelativeTime(dateString: string): string {

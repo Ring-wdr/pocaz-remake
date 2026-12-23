@@ -8,7 +8,7 @@ import {
 	fontWeight,
 	spacing,
 } from "@/app/global-tokens.stylex";
-import { formatDate } from "@/utils/date";
+import { formatDate, toIsoDateTime } from "@/utils/date";
 import { api } from "@/utils/eden";
 import { layoutStyles } from "../layout-constants.stylex";
 
@@ -16,56 +16,51 @@ const styles = stylex.create({
 	boardWrap: {
 		marginBottom: spacing.md,
 	},
-	sectionButton: {
-		display: "flex",
-		alignItems: "center",
-		marginBottom: spacing.sm,
+	sectionTitle: {
+		margin: 0,
+		marginBottom: spacing.xs,
 		fontSize: fontSize.xl,
 		fontWeight: fontWeight.extrabold,
-		backgroundColor: "transparent",
-		borderWidth: 0,
-		padding: 0,
-		cursor: "pointer",
 		color: colors.textPrimary,
+	},
+	sectionLink: {
+		display: "inline-flex",
+		alignItems: "center",
+		color: "inherit",
 		textDecoration: "none",
 	},
 	boardList: {
-		minHeight: "110px", // 5 items * ~22px each
+		minHeight: "180px", // 5줄 × 36px
 	},
 	boardListUl: {
 		listStyle: "none",
 		margin: 0,
 		padding: 0,
 	},
-	boardListItem: {},
-	boardItemButton: {
+	boardItemLink: {
 		display: "flex",
+		alignItems: "center",
 		justifyContent: "space-between",
-		width: "100%",
-		marginBottom: spacing.xxxs,
-		cursor: "pointer",
-		backgroundColor: "transparent",
-		borderWidth: 0,
-		padding: 0,
+		gap: spacing.sm,
+		minHeight: "36px",
 		textDecoration: "none",
 	},
 	boardItemTitle: {
-		marginRight: spacing.sm,
+		minWidth: 0,
 		fontSize: fontSize.md,
 		fontWeight: fontWeight.normal,
 		whiteSpace: "nowrap",
 		textOverflow: "ellipsis",
 		overflow: "hidden",
 		color: colors.textPrimary,
-		margin: 0,
 	},
 	boardItemTime: {
-		fontSize: fontSize.md,
-		fontWeight: fontWeight.normal,
-		color: colors.textPrimary,
+		flexShrink: 0,
+		fontSize: fontSize.sm,
+		color: colors.textMuted,
 	},
 	emptyState: {
-		height: "110px",
+		height: "180px",
 		display: "flex",
 		alignItems: "center",
 		justifyContent: "center",
@@ -100,29 +95,33 @@ export default async function RecentPostsSection() {
 
 	return (
 		<div {...stylex.props(styles.boardWrap, layoutStyles.recentPostsMinHeight)}>
-			<Link href="/community" {...stylex.props(styles.sectionButton)}>
-				최근 게시물
-				<ChevronRight size={24} />
-			</Link>
+			<h2 {...stylex.props(styles.sectionTitle)}>
+				<Link href="/community" {...stylex.props(styles.sectionLink)}>
+					최근 게시물
+					<ChevronRight size={24} aria-hidden="true" />
+				</Link>
+			</h2>
 			<div {...stylex.props(styles.boardList)}>
 				{posts.length === 0 ? (
 					<div {...stylex.props(styles.emptyState)}>아직 게시물이 없어요</div>
 				) : (
 					<ul {...stylex.props(styles.boardListUl)}>
 						{posts.map((post) => {
-							const days = formatDate(post.createdAt);
-							const title =
-								post.content.length > 30
-									? `${post.content.slice(0, 30)}...`
-									: post.content;
 							return (
-								<li key={post.id} {...stylex.props(styles.boardListItem)}>
+								<li key={post.id}>
 									<Link
 										href={`/community/posts/${post.id}`}
-										{...stylex.props(styles.boardItemButton)}
+										{...stylex.props(styles.boardItemLink)}
 									>
-										<h4 {...stylex.props(styles.boardItemTitle)}>{title}</h4>
-										<time {...stylex.props(styles.boardItemTime)}>{days}</time>
+										<span {...stylex.props(styles.boardItemTitle)}>
+											{post.content}
+										</span>
+										<time
+											dateTime={toIsoDateTime(post.createdAt)}
+											{...stylex.props(styles.boardItemTime)}
+										>
+											{formatDate(post.createdAt)}
+										</time>
 									</Link>
 								</li>
 							);

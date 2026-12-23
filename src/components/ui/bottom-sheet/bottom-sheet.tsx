@@ -63,6 +63,8 @@ const styles = stylex.create({
 		borderTopLeftRadius: radius.lg,
 		borderTopRightRadius: radius.lg,
 		overflow: "hidden",
+		// 닫기 버튼이 없으면 시트 자체가 처음 포커스를 받는다. 조작할 수 있는 요소가 아니라서 테두리는 그리지 않는다
+		outlineWidth: 0,
 		display: "flex",
 		flexDirection: "column",
 		animationName: {
@@ -99,7 +101,8 @@ const styles = stylex.create({
 		height: "4px",
 		backgroundColor: colors.borderSecondary,
 		borderRadius: radius.sm,
-		margin: "0 auto",
+		marginLeft: "auto",
+		marginRight: "auto",
 		marginTop: spacing.sm,
 		marginBottom: spacing.xs,
 		flexShrink: 0,
@@ -130,8 +133,8 @@ const styles = stylex.create({
 		display: "flex",
 		alignItems: "center",
 		justifyContent: "center",
-		width: "32px",
-		height: "32px",
+		width: "36px",
+		height: "36px",
 		backgroundColor: "transparent",
 		borderWidth: 0,
 		borderRadius: radius.sm,
@@ -216,6 +219,7 @@ export function BottomSheet({
 
 	useBodyScrollLock(isOpen);
 	useFocusManagement(isOpen, {
+		containerRef: sheetRef,
 		initialFocusRef: showCloseButton ? closeButtonRef : undefined,
 	});
 
@@ -256,6 +260,7 @@ export function BottomSheet({
 		>
 			<div
 				ref={sheetRef}
+				tabIndex={-1}
 				{...stylex.props(styles.sheet, sizeStyle)}
 				onClick={(e) => e.stopPropagation()}
 				{...props}
@@ -282,7 +287,7 @@ export function BottomSheet({
 								aria-label="닫기"
 								{...stylex.props(styles.closeButton)}
 							>
-								<X size={20} />
+								<X size={20} aria-hidden="true" />
 							</button>
 						)}
 					</div>

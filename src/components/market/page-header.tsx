@@ -7,6 +7,7 @@ import {
 	fontSize,
 	fontWeight,
 	radius,
+	size,
 	spacing,
 } from "@/app/global-tokens.stylex";
 import { FixedPageHeader } from "@/components/ui";
@@ -16,8 +17,7 @@ const styles = stylex.create({
 		display: "flex",
 		alignItems: "center",
 		gap: spacing.xxxs,
-		paddingTop: spacing.xxs,
-		paddingBottom: spacing.xxs,
+		minHeight: size.touchTarget,
 		paddingLeft: spacing.sm,
 		paddingRight: spacing.sm,
 		fontSize: fontSize.md,

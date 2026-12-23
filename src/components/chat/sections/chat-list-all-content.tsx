@@ -5,6 +5,7 @@ import { Suspense } from "@suspensive/react";
 import { SuspenseInfiniteQuery } from "@suspensive/react-query-5";
 import {
 	Filter,
+	type LucideIcon,
 	MessageCircleHeart,
 	Search,
 	ShoppingBag,
@@ -54,12 +55,18 @@ const styles = stylex.create({
 		display: "flex",
 		alignItems: "center",
 		gap: spacing.xxs,
-		paddingTop: spacing.xxs,
-		paddingBottom: spacing.xxs,
+		minHeight: "44px",
 		paddingLeft: spacing.sm,
-		paddingRight: spacing.sm,
+		paddingRight: spacing.xxxs,
 		backgroundColor: colors.bgTertiary,
 		borderRadius: radius.md,
+		// 입력칸 대신 검색창 전체에 포커스 테두리를 그린다
+		outlineWidth: 2,
+		outlineStyle: {
+			default: "none",
+			":focus-within": "solid",
+		},
+		outlineColor: colors.accentPrimary,
 	},
 	searchIcon: {
 		color: colors.textPlaceholder,
@@ -67,10 +74,11 @@ const styles = stylex.create({
 	},
 	searchInput: {
 		flex: 1,
+		minWidth: 0,
 		fontSize: fontSize.md,
 		backgroundColor: "transparent",
 		borderWidth: 0,
-		outline: "none",
+		outlineWidth: 0,
 		color: colors.textSecondary,
 		"::placeholder": {
 			color: colors.textPlaceholder,
@@ -80,24 +88,40 @@ const styles = stylex.create({
 		display: "flex",
 		alignItems: "center",
 		justifyContent: "center",
-		width: "24px",
-		height: "24px",
-		backgroundColor: colors.borderSecondary,
+		flexShrink: 0,
+		width: "36px",
+		height: "36px",
+		backgroundColor: "transparent",
 		borderRadius: radius.full,
 		borderWidth: 0,
 		cursor: "pointer",
 		color: colors.textMuted,
 	},
+	// fieldset의 기본 테두리·여백을 없앤 버튼 묶음
 	filterTabs: {
 		display: "flex",
 		gap: spacing.xxs,
+		minWidth: 0,
+		margin: 0,
+		padding: 0,
+		borderWidth: 0,
+	},
+	srOnly: {
+		position: "absolute",
+		width: "1px",
+		height: "1px",
+		padding: 0,
+		margin: "-1px",
+		overflow: "hidden",
+		clip: "rect(0, 0, 0, 0)",
+		whiteSpace: "nowrap",
+		borderWidth: 0,
 	},
 	filterTab: {
 		display: "flex",
 		alignItems: "center",
 		gap: spacing.xxxs,
-		paddingTop: spacing.xxs,
-		paddingBottom: spacing.xxs,
+		minHeight: "36px",
 		paddingLeft: spacing.sm,
 		paddingRight: spacing.sm,
 		fontSize: fontSize.sm,
@@ -126,7 +150,7 @@ interface ErrorFallbackProps {
 
 function ErrorFallback({ title, description }: ErrorFallbackProps) {
 	return (
-		<div {...stylex.props(styles.errorContainer)}>
+		<div role="alert" {...stylex.props(styles.errorContainer)}>
 			<p {...stylex.props(styles.errorTitle)}>{title}</p>
 			{description && <p {...stylex.props(styles.errorDesc)}>{description}</p>}
 		</div>
@@ -134,6 +158,12 @@ function ErrorFallback({ title, description }: ErrorFallbackProps) {
 }
 
 type FilterType = "all" | "trading" | "general";
+
+const FILTERS: { value: FilterType; label: string; icon: LucideIcon }[] = [
+	{ value: "all", label: "전체", icon: Filter },
+	{ value: "trading", label: "거래", icon: ShoppingBag },
+	{ value: "general", label: "일반", icon: MessageCircleHeart },
+];
 
 interface ChatListAllContentInnerProps {
 	keyword: string;
@@ -176,6 +206,7 @@ function ChatListAllContentInner({
 								isLoadingMore={isFetchingNextPage}
 								hasMore={hasNextPage}
 								loadMoreRef={loadMoreRef}
+								isFiltered={keyword !== "" || filter !== "all"}
 								onLoadMore={fetchNextPage}
 							/>
 						);
@@ -195,9 +226,14 @@ export function ChatListAllContent() {
 	return (
 		<div {...stylex.props(styles.container)}>
 			<div {...stylex.props(styles.searchBar)}>
-				<Search size={18} {...stylex.props(styles.searchIcon)} />
+				<Search
+					size={18}
+					aria-hidden="true"
+					{...stylex.props(styles.searchIcon)}
+				/>
 				<input
-					type="text"
+					type="search"
+					aria-label="채팅방 검색"
 					placeholder="채팅방 검색"
 					value={keyword}
 					onChange={(e) => setKeyword(e.target.value)}
@@ -210,46 +246,29 @@ export function ChatListAllContent() {
 						onClick={() => setKeyword("")}
 						{...stylex.props(styles.clearButton)}
 					>
-						<X size={14} />
+						<X size={16} aria-hidden="true" />
 					</button>
 				)}
 			</div>
 
-			<div {...stylex.props(styles.filterTabs)}>
-				<button
-					type="button"
-					onClick={() => setFilter("all")}
-					{...stylex.props(
-						styles.filterTab,
-						filter === "all" && styles.filterTabActive,
-					)}
-				>
-					<Filter size={14} />
-					전체
-				</button>
-				<button
-					type="button"
-					onClick={() => setFilter("trading")}
-					{...stylex.props(
-						styles.filterTab,
-						filter === "trading" && styles.filterTabActive,
-					)}
-				>
-					<ShoppingBag size={14} />
-					거래
-				</button>
-				<button
-					type="button"
-					onClick={() => setFilter("general")}
-					{...stylex.props(
-						styles.filterTab,
-						filter === "general" && styles.filterTabActive,
-					)}
-				>
-					<MessageCircleHeart size={14} />
-					일반
-				</button>
-			</div>
+			<fieldset {...stylex.props(styles.filterTabs)}>
+				<legend {...stylex.props(styles.srOnly)}>채팅방 종류</legend>
+				{FILTERS.map(({ value, label, icon: Icon }) => (
+					<button
+						key={value}
+						type="button"
+						aria-pressed={filter === value}
+						onClick={() => setFilter(value)}
+						{...stylex.props(
+							styles.filterTab,
+							filter === value && styles.filterTabActive,
+						)}
+					>
+						<Icon size={14} aria-hidden="true" />
+						{label}
+					</button>
+				))}
+			</fieldset>
 			<ChatListAllContentInner keyword={deferredKeyword} filter={filter} />
 		</div>
 	);

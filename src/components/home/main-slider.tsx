@@ -3,9 +3,16 @@
 import * as stylex from "@stylexjs/stylex";
 import Autoplay from "embla-carousel-autoplay";
 import useEmblaCarousel from "embla-carousel-react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useSyncExternalStore } from "react";
-import { fontSize, fontWeight, spacing } from "@/app/global-tokens.stylex";
+import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
+import { useState, useSyncExternalStore } from "react";
+import {
+	fontSize,
+	fontWeight,
+	radius,
+	size,
+	spacing,
+} from "@/app/global-tokens.stylex";
+import { useMediaQuery } from "@/hooks";
 
 const VisualMotion = stylex.keyframes({
 	"0%": {
@@ -43,12 +50,24 @@ const styles = stylex.create({
 		height: "100%",
 		objectFit: "cover",
 	},
+	// 사진 밝기와 관계없이 글씨가 읽히도록 아래쪽을 어둡게 덮는다
+	slideShade: {
+		position: "absolute",
+		left: 0,
+		right: 0,
+		bottom: 0,
+		height: "70%",
+		backgroundImage: "linear-gradient(to top, rgba(0,0,0,0.7), rgba(0,0,0,0))",
+	},
 	slideTxt: {
 		position: "absolute",
-		top: "60%",
+		bottom: "56px",
 		left: 0,
-		marginLeft: spacing.xs,
+		right: 0,
+		paddingLeft: spacing.sm,
+		paddingRight: spacing.sm,
 		color: "#fff",
+		textShadow: "0 1px 4px rgba(0,0,0,0.6)",
 		fontWeight: fontWeight.bold,
 		fontSize: fontSize.xl,
 		letterSpacing: "-0.05em",
@@ -63,12 +82,7 @@ const styles = stylex.create({
 		animationFillMode: "both",
 		animationDelay: "0.3s",
 	},
-	slideTxtH3: {
-		margin: 0,
-		fontSize: fontSize.xl,
-		fontWeight: fontWeight.bold,
-	},
-	slideTxtH4: {
+	slideTxtLine: {
 		margin: 0,
 		fontSize: fontSize.xl,
 		fontWeight: fontWeight.bold,
@@ -81,37 +95,56 @@ const styles = stylex.create({
 		display: "flex",
 		alignItems: "center",
 		justifyContent: "center",
+		width: size.touchTarget,
+		height: size.touchTarget,
 		color: "#fff",
+		backgroundColor: "rgba(0,0,0,0.5)",
 		borderWidth: 0,
-		borderStyle: "none",
-		paddingTop: "12px",
-		paddingRight: "12px",
-		paddingBottom: "12px",
-		paddingLeft: "12px",
+		borderRadius: radius.full,
 		cursor: {
-			":disabled": "not-allowed",
-			":not(:disabled)": "pointer",
+			default: "pointer",
+			":disabled": "default",
 		},
 		opacity: {
-			":disabled": 0.5,
+			default: 1,
+			":disabled": 0.4,
 		},
 	},
 	navButtonPrev: {
-		left: 0,
+		left: spacing.xs,
 	},
 	navButtonNext: {
-		right: 0,
+		right: spacing.xs,
 	},
-	navIcon: {
-		lineHeight: 1,
+	// 자동 넘김 버튼과 몇 번째 배너인지 보여 주는 숫자
+	controls: {
+		position: "absolute",
+		bottom: spacing.xxs,
+		right: spacing.xs,
+		zIndex: 1,
+		display: "flex",
+		alignItems: "center",
+		paddingRight: spacing.xs,
+		borderRadius: radius.lg,
+		backgroundColor: "rgba(0,0,0,0.6)",
+		color: "#fff",
+	},
+	autoplayButton: {
+		display: "flex",
+		alignItems: "center",
+		justifyContent: "center",
+		width: size.touchTarget,
+		height: size.touchTarget,
+		color: "inherit",
+		backgroundColor: "transparent",
+		borderWidth: 0,
+		borderRadius: radius.lg,
+		cursor: "pointer",
 	},
 	pagination: {
-		position: "absolute",
-		bottom: "8px",
-		left: 0,
-		zIndex: 1,
-		width: "100%",
-		textAlign: "center",
+		margin: 0,
+		fontSize: fontSize.sm,
+		fontWeight: fontWeight.medium,
 	},
 });
 
@@ -119,28 +152,34 @@ const slides = [
 	{
 		id: 1,
 		image: "/main_slide_bn1.png",
-		alt: "메인 배너 01",
 		title: "포~카즈! 런칭 기념",
 		subtitle: "더보이즈 포카 구경하러 가기 🥰",
 	},
 	{
 		id: 2,
 		image: "/main_slide_bn2.jpeg",
-		alt: "메인 배너 02",
 		title: "르세라핌 컴백",
 		subtitle: "랜덤 포토카드 5종 출시❗️",
 	},
 	{
 		id: 3,
 		image: "/main_slide_bn3.jpeg",
-		alt: "메인 배너 03",
 		title: "MZ 세대들의 중심",
 		subtitle: "뉴진스 본격 분석 💙",
 	},
 ];
+
+/** 홈 맨 위의 배너. 6초마다 저절로 넘어가고, 버튼으로 멈출 수 있다 */
 export default function MainSlider() {
+	const prefersReducedMotion = useMediaQuery(
+		"(prefers-reduced-motion: reduce)",
+	);
+	// 사용자가 버튼으로 고르기 전에는 "움직임 줄이기" 설정을 따른다
+	const [autoplayChoice, setAutoplayChoice] = useState<boolean | null>(null);
+	const isAutoplaying = autoplayChoice ?? !prefersReducedMotion;
+
 	const [emblaRef, emblaApi] = useEmblaCarousel({ loop: false }, [
-		Autoplay({ delay: 6000, stopOnInteraction: false }),
+		Autoplay({ delay: 6000, stopOnInteraction: false, active: isAutoplaying }),
 	]);
 	const selectedIndex = useSyncExternalStore(
 		(onChange) => {
@@ -172,20 +211,28 @@ export default function MainSlider() {
 			<div ref={emblaRef} {...stylex.props(styles.viewport)}>
 				<div {...stylex.props(styles.container)}>
 					{slides.map((slide, index) => (
-						<div key={slide.id} {...stylex.props(styles.slide)}>
+						// biome-ignore lint/a11y/useSemanticElements: 배너 한 장을 묶는 이름이라 fieldset이 맞지 않는다
+						<div
+							key={slide.id}
+							role="group"
+							aria-roledescription="slide"
+							aria-label={`${slides.length}개 중 ${index + 1}번째 배너`}
+							{...stylex.props(styles.slide)}
+						>
 							<img
 								{...stylex.props(styles.slideImage)}
 								src={slide.image}
-								alt={slide.alt}
+								alt=""
 							/>
+							<div aria-hidden="true" {...stylex.props(styles.slideShade)} />
 							<div
 								{...stylex.props(
 									styles.slideTxt,
 									index === selectedIndex && styles.slideTxtActive,
 								)}
 							>
-								<h3 {...stylex.props(styles.slideTxtH3)}>{slide.title}</h3>
-								<h4 {...stylex.props(styles.slideTxtH4)}>{slide.subtitle}</h4>
+								<p {...stylex.props(styles.slideTxtLine)}>{slide.title}</p>
+								<p {...stylex.props(styles.slideTxtLine)}>{slide.subtitle}</p>
 							</div>
 						</div>
 					))}
@@ -198,9 +245,7 @@ export default function MainSlider() {
 				onClick={() => scrollBy("prev")}
 				{...stylex.props(styles.navigationButton, styles.navButtonPrev)}
 			>
-				<span {...stylex.props(styles.navIcon)}>
-					<ChevronLeft size={48} />
-				</span>
+				<ChevronLeft size={24} aria-hidden="true" />
 			</button>
 			<button
 				type="button"
@@ -209,12 +254,28 @@ export default function MainSlider() {
 				onClick={() => scrollBy("next")}
 				{...stylex.props(styles.navigationButton, styles.navButtonNext)}
 			>
-				<span {...stylex.props(styles.navIcon)}>
-					<ChevronRight size={48} />
-				</span>
+				<ChevronRight size={24} aria-hidden="true" />
 			</button>
-			<div {...stylex.props(styles.pagination)}>
-				{selectedIndex + 1} / {slides.length}
+			<div {...stylex.props(styles.controls)}>
+				<button
+					type="button"
+					aria-label={isAutoplaying ? "자동 넘김 멈추기" : "자동 넘김 시작"}
+					onClick={() => setAutoplayChoice(!isAutoplaying)}
+					{...stylex.props(styles.autoplayButton)}
+				>
+					{isAutoplaying ? (
+						<Pause size={16} aria-hidden="true" />
+					) : (
+						<Play size={16} aria-hidden="true" />
+					)}
+				</button>
+				{/* 저절로 넘어가는 동안에는 읽지 않고, 직접 넘길 때만 읽어 준다 */}
+				<p
+					aria-live={isAutoplaying ? "off" : "polite"}
+					{...stylex.props(styles.pagination)}
+				>
+					{selectedIndex + 1} / {slides.length}
+				</p>
 			</div>
 		</section>
 	);

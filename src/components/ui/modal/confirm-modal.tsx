@@ -2,7 +2,14 @@
 
 import * as stylex from "@stylexjs/stylex";
 import { X } from "lucide-react";
-import { type FormEvent, useId, useRef, useState } from "react";
+import {
+	type FormEvent,
+	useEffect,
+	useEffectEvent,
+	useId,
+	useRef,
+	useState,
+} from "react";
 import {
 	colors,
 	fontSize,
@@ -90,13 +97,15 @@ const styles = stylex.create({
 		fontWeight: fontWeight.semibold,
 		color: colors.textPrimary,
 		lineHeight: lineHeight.snug,
+		// 모달이 열릴 때 읽어 주려고 포커스만 받는다. 조작할 수 있는 요소가 아니라서 테두리는 그리지 않는다
+		outlineWidth: 0,
 	},
 	closeButton: {
 		display: "flex",
 		alignItems: "center",
 		justifyContent: "center",
-		width: "32px",
-		height: "32px",
+		width: "36px",
+		height: "36px",
 		padding: 0,
 		backgroundColor: "transparent",
 		borderWidth: 0,
@@ -131,6 +140,7 @@ const styles = stylex.create({
 		fontSize: fontSize.md,
 		color: colors.textTertiary,
 		lineHeight: lineHeight.normal,
+		whiteSpace: "pre-line",
 	},
 	form: {
 		display: "flex",
@@ -175,6 +185,8 @@ export interface ConfirmModalProps {
 	fields?: ConfirmModalField[];
 	confirmText?: string;
 	cancelText?: string;
+	/** 삭제·탈퇴처럼 되돌릴 수 없는 동작이면 확인 버튼을 빨간색으로 보여 준다 */
+	isDestructive?: boolean;
 	onConfirm: (data: Record<string, string> | null) => void;
 	onClose: () => void;
 }
@@ -185,6 +197,7 @@ export function ConfirmModal({
 	fields = [],
 	confirmText = "확인",
 	cancelText = "취소",
+	isDestructive = false,
 	onConfirm,
 	onClose,
 }: ConfirmModalProps) {
@@ -208,7 +221,20 @@ export function ConfirmModal({
 	const [announcement, setAnnouncement] = useState("");
 
 	useBodyScrollLock();
-	useFocusManagement(true, { initialFocusRef: titleRef });
+	useFocusManagement(true, {
+		containerRef: dialogRef,
+		initialFocusRef: titleRef,
+	});
+
+	const closeOnEscape = useEffectEvent(onClose);
+
+	useEffect(() => {
+		const handleKeyDown = (event: KeyboardEvent) => {
+			if (event.key === "Escape") closeOnEscape();
+		};
+		document.addEventListener("keydown", handleKeyDown);
+		return () => document.removeEventListener("keydown", handleKeyDown);
+	}, []);
 
 	const validateEmail = (value: string): string | null => {
 		if (!value.trim()) return null;
@@ -296,7 +322,7 @@ export function ConfirmModal({
 						onClick={onClose}
 						aria-label="닫기"
 					>
-						<X size={20} />
+						<X size={20} aria-hidden="true" />
 					</button>
 				</div>
 
@@ -327,7 +353,10 @@ export function ConfirmModal({
 						<Button type="button" variant="secondary" onClick={handleCancel}>
 							{cancelText}
 						</Button>
-						<Button type="submit" variant="primary">
+						<Button
+							type="submit"
+							variant={isDestructive ? "danger" : "primary"}
+						>
 							{confirmText}
 						</Button>
 					</div>

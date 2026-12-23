@@ -4,6 +4,7 @@ import * as stylex from "@stylexjs/stylex";
 import { useRef, useState, useTransition } from "react";
 
 import { colors, fontSize, spacing } from "@/app/global-tokens.stylex";
+import { useRestoredState } from "@/hooks";
 import type { ArtistTag } from "@/types/entities";
 import { getMarketList } from "../data/get-market-list";
 import type {
@@ -58,19 +59,11 @@ export default function MarketListClient({
 	initialGroupArtists,
 	limit,
 }: MarketListClientProps) {
-	const [state, setState] = useState<MarketListState>(initialState);
-	const [status, setStatus] = useState<MarketFilterValue>(
-		initialFilters.status,
-	);
-	const [condition, setCondition] = useState<MarketConditionFilterValue>(
-		initialFilters.condition,
-	);
-	const [negotiable, setNegotiable] = useState(initialFilters.negotiable);
-	const [groupId, setGroupId] = useState(initialFilters.groupId);
-	const [artistId, setArtistId] = useState(initialFilters.artistId);
-	const [sort, setSort] = useState<MarketSortValue>(initialFilters.sort);
-	const [keywordInput, setKeywordInput] = useState(initialFilters.keyword);
-	const [appliedFilters, setAppliedFilters] = useState(initialFilters);
+	const [state, setState] = useRestoredState(initialState);
+	const [appliedFilters, setAppliedFilters] = useRestoredState(initialFilters);
+	const { status, condition, negotiable, groupId, artistId, sort } =
+		appliedFilters;
+	const [keywordInput, setKeywordInput] = useState(appliedFilters.keyword);
 	const [isPending, startTransition] = useTransition();
 	// 필터를 빠르게 바꾸면 요청이 겹친다. 마지막에 보낸 요청의 응답만 반영한다.
 	const latestRequestRef = useRef(0);
@@ -133,13 +126,8 @@ export default function MarketListClient({
 
 	// 입력창에 적어 둔 검색어까지 포함한, 지금 화면에 보이는 필터 값
 	const currentFilters: MarketListFilters = {
+		...appliedFilters,
 		keyword: keywordInput.trim(),
-		status,
-		condition,
-		negotiable,
-		groupId,
-		artistId,
-		sort,
 	};
 
 	const handleKeywordSubmit = (value: string) => {
@@ -148,35 +136,33 @@ export default function MarketListClient({
 		replaceList({ ...currentFilters, keyword: nextKeyword });
 	};
 
+	const handleKeywordClear = () => {
+		// 검색 결과를 보던 중이면 검색어 없는 목록으로 되돌린다. 입력만 하고 아직 검색하지 않았으면 목록은 그대로다
+		if (appliedFilters.keyword) replaceList({ ...currentFilters, keyword: "" });
+	};
+
 	const handleStatusChange = (value: MarketFilterValue) => {
-		setStatus(value);
 		replaceList({ ...currentFilters, status: value });
 	};
 
 	const handleConditionChange = (value: MarketConditionFilterValue) => {
-		setCondition(value);
 		replaceList({ ...currentFilters, condition: value });
 	};
 
 	const handleNegotiableChange = (value: boolean) => {
-		setNegotiable(value);
 		replaceList({ ...currentFilters, negotiable: value });
 	};
 
 	const handleGroupChange = (value: string | null) => {
-		setGroupId(value);
 		// 멤버는 그룹에 딸려 있으므로 그룹을 바꾸면 멤버 선택은 풀린다
-		setArtistId(null);
 		replaceList({ ...currentFilters, groupId: value, artistId: null });
 	};
 
 	const handleArtistChange = (value: string | null) => {
-		setArtistId(value);
 		replaceList({ ...currentFilters, artistId: value });
 	};
 
 	const handleSortChange = (value: MarketSortValue) => {
-		setSort(value);
 		replaceList({ ...currentFilters, sort: value });
 	};
 
@@ -196,13 +182,13 @@ export default function MarketListClient({
 			sort={sort}
 			onKeywordChange={setKeywordInput}
 			onKeywordSubmit={handleKeywordSubmit}
+			onKeywordClear={handleKeywordClear}
 			onStatusChange={handleStatusChange}
 			onConditionChange={handleConditionChange}
 			onNegotiableChange={handleNegotiableChange}
 			onGroupChange={handleGroupChange}
 			onArtistChange={handleArtistChange}
 			onSortChange={handleSortChange}
-			disabled={isPending}
 		/>
 	);
 

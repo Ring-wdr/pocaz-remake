@@ -1,11 +1,5 @@
 import * as stylex from "@stylexjs/stylex";
-import {
-	colors,
-	fontSize,
-	lineHeight,
-	radius,
-	spacing,
-} from "@/app/global-tokens.stylex";
+import { colors, radius, spacing } from "@/app/global-tokens.stylex";
 import FilterTabsSkeleton from "./filter-tabs-skeleton";
 
 const shimmer = stylex.keyframes({
@@ -17,7 +11,7 @@ const styles = stylex.create({
 	container: {
 		display: "flex",
 		flexDirection: "column",
-		gap: spacing.xxs,
+		gap: spacing.xs,
 		marginBottom: spacing.sm,
 	},
 	search: {
@@ -35,11 +29,10 @@ const styles = stylex.create({
 		display: "flex",
 		alignItems: "center",
 		justifyContent: "space-between",
-		marginBottom: spacing.sm,
 	},
 	toggle: {
 		width: "92px",
-		height: `calc(${fontSize.sm} * ${lineHeight.normal} + ${spacing.xxxs} * 2)`,
+		height: "36px",
 		borderRadius: radius.lg,
 		backgroundImage: `linear-gradient(90deg, ${colors.skeletonBase} 25%, ${colors.skeletonHighlight} 50%, ${colors.skeletonBase} 75%)`,
 		backgroundSize: "200% 100%",
@@ -50,7 +43,7 @@ const styles = stylex.create({
 	},
 	sort: {
 		width: "120px",
-		height: `calc(${fontSize.sm} * 1.2 + ${spacing.xxxs} * 2)`,
+		height: "36px",
 		borderRadius: radius.sm,
 		backgroundImage: `linear-gradient(90deg, ${colors.skeletonBase} 25%, ${colors.skeletonHighlight} 50%, ${colors.skeletonBase} 75%)`,
 		backgroundSize: "200% 100%",
